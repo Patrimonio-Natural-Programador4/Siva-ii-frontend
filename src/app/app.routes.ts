@@ -54,7 +54,7 @@ export const routes: Routes = [
         loadChildren: () => import('./routes/acuerdos/routes').then(m => m.routes),
       },
       {
-        path: 'tdr',
+        path: 'contratos',
         loadChildren: () => import('./routes/tdr/routes').then(m => m.routes),
       },
 
