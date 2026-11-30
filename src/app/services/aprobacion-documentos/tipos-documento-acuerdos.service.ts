@@ -40,6 +40,8 @@ export class TiposDocumentoAcuerdosService {
 
   // Actualizar Tipo documento acuerdo
   updateTipoDocAcuerdos(tipo_doc: TipoDocumentoAcuerdoModel): Observable<ResponseRequest> {
+    console.log('Quien llego   ', tipo_doc);
+
     return this.http.put<ResponseRequest>(`${this.apiUrl}/${tipo_doc.id}`, tipo_doc);
   }
 }

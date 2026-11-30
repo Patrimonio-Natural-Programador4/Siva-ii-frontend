@@ -344,6 +344,7 @@
                     </h6>
                   </div>
 
+
                   <div class="col-md-4">
                     <label for="total_value" class="form-label ">Valor total</label>
                     <div class="input-group">
@@ -394,12 +395,106 @@
                         [(ngModel)]="estuPreviosData.total_value_executes_ei" />
                     </div>
                   </div>
+
+                  <!---  Validaciones para reglas de negoco cristian, se retiran a espera de reunion
+
+                  <div class="col-md-4">
+                    <label for="total_value" class="form-label">Valor total</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="total_value" name="total_value" type="number" class="form-control"
+                        placeholder="0.00" min="0" [(ngModel)]="estuPreviosData.total_value"
+                        [class.is-invalid]="errorDistribucionTotal" />
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="contributions_ei" class="form-label">Aportes EI</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="contributions_ei" name="contributions_ei" type="number"
+                        class="form-control" placeholder="0.00" min="0"
+                        [(ngModel)]="estuPreviosData.contributions_ei"
+                        [class.is-invalid]="errorDistribucionTotal" />
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="contributions_fpn" class="form-label">Aportes FPN</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="contributions_fpn" name="contributions_fpn" type="number"
+                        class="form-control" placeholder="0.00" min="0"
+                        [(ngModel)]="estuPreviosData.contributions_fpn"
+                        [class.is-invalid]="errorDistribucionTotal || errorFpnSubacuerdo" />
+                    </div>
+                  </div>
+
+                  @if (errorDistribucionTotal) {
+                  <div class="col-12">
+                    <div class="text-danger small">
+                      La suma de Aportes EI y Aportes FPN
+                      ({{ sumaAportes | currency: 'COP':'symbol':'1.0-0' }})
+                      debe ser igual al Valor total
+                      ({{ (estuPreviosData.total_value || 0) | currency: 'COP':'symbol':'1.0-0' }}).
+                    </div>
+                  </div>
+                  }
+
+                  @if (errorFpnSubacuerdo) {
+                  <div class="col-12">
+                    <div class="text-danger small">
+                      Para la modalidad Subacuerdo, Aportes FPN debe ser 0.
+                    </div>
+                  </div>
+                  }
+
+                  <div class="col-md-6">
+                    <label for="total_value_executes_fpn" class="form-label">Valor total que ejecuta
+                      FPN</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="total_value_executes_fpn" name="total_value_executes_fpn"
+                        type="number" class="form-control" placeholder="0.00" min="0"
+                        [(ngModel)]="estuPreviosData.total_value_executes_fpn"
+                        [class.is-invalid]="errorDistribucionFpn" />
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="total_value_executes_ei" class="form-label">Valor total que ejecuta
+                      EI</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="total_value_executes_ei" name="total_value_executes_ei"
+                        type="number" class="form-control" placeholder="0.00" min="0"
+                        [(ngModel)]="estuPreviosData.total_value_executes_ei"
+                        [class.is-invalid]="errorDistribucionFpn" />
+                    </div>
+                  </div>
+
+                  @if (errorDistribucionFpn) {
+                  <div class="col-12">
+                    <div class="text-danger small">
+                      La suma de lo que ejecuta FPN y EI
+                      ({{ sumaEjecucion | currency: 'COP':'symbol':'1.0-0' }})
+                      debe ser igual a los Aportes FPN
+                      ({{ (estuPreviosData.contributions_fpn || 0) | currency:
+                      'COP':'symbol':'1.0-0' }}).
+                    </div>
+                  </div>
+                  }
+
+                  --->
+
+
                 </div>
 
               </form>
             </mat-card-content>
 
-            <!-- Botones de Acción -->
+            <!-- Botones de AcciOn -->
+
             <mat-card-actions align="end" class="p-3  border-top mt-3"
               style="border-top: none !important;">
               <div class="step-actions between w-100">
@@ -416,10 +511,12 @@
                     (click)="volver()"><mat-icon>cancel</mat-icon>
                     Cancelar
                   </button>
+                  <!-- GUAEDAD  Validaciones para reglas de negoco cristian, se retiran a espera de reunion
+
                   <button mat-flat-button color="primary" type="button"
-                    (click)="guardarEstudiosPrevios()" [disabled]="isLoading || !fEvaluacion.valid">
+                    (click)="guardarEstudiosPrevios()"
+                    [disabled]="isLoading || !fEvaluacion.valid || errorDistribucionFpn || errorDistribucionTotal || errorFpnSubacuerdo">
                     <mat-icon>save</mat-icon>
-                    <!---|| !fEvaluacion.valid-->
                     @if (isLoading) {
                     <mat-spinner diameter="18" class="d-inline-block me-2"></mat-spinner>
                     Guardando...
@@ -427,6 +524,21 @@
                     <i class="bi bi-check2-circle me-1"></i> Guardar
                     }
                   </button>
+
+                  -->
+
+                  <button mat-flat-button color="primary" type="button"
+                    (click)="guardarEstudiosPrevios()" [disabled]="isLoading || !fEvaluacion.valid">
+                    <mat-icon>save</mat-icon>
+                    @if (isLoading) {
+                    <mat-spinner diameter="18" class="d-inline-block me-2"></mat-spinner>
+                    Guardando...
+                    } @else {
+                    <i class="bi bi-check2-circle me-1"></i> Guardar
+                    }
+                  </button>
+
+
                 </div>
               </div>
             </mat-card-actions>

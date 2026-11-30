@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatStepperModule } from '@angular/material/stepper';
@@ -22,6 +22,11 @@ import { TiposDocumentoAcuerdosService } from 'src/app/services/aprobacion-docum
 import { AprobacionDocumentosService } from 'src/app/services/aprobacion-documentos/aprobacion-documentos.service';
 import { FlujosAprobacionService } from 'src/app/services/flujos-aprobacion.service';
 import { AprobacionDocumentos } from 'src/app/models/aprobacion-documentos';
+
+export interface TipoDocFormData {
+  document?: TipoDocumentoAcuerdoModel;
+  accion?: string | null;
+}
 
 @Component({
   selector: 'tipos-documento-acuerdo-formulario',
@@ -70,6 +75,7 @@ export class TiposDocumentoAcuerdoFormulario implements OnInit {
   documentsApprovalList: any[] = [];
   documents: AprobacionDocumentos[] = [];
 
+  tittle = 'Registrar Tipo de Documento';
   typedocagreData: TipoDocumentoAcuerdoModel = new TipoDocumentoAcuerdoModel({
     is_required: true,
     description: '',
@@ -80,6 +86,7 @@ export class TiposDocumentoAcuerdoFormulario implements OnInit {
     is_active: true,
     documents_approval_id: 0,
     documents_approval: '',
+    id: 0,
   });
 
   responseRequest: ResponseRequest = new ResponseRequest({
@@ -88,11 +95,15 @@ export class TiposDocumentoAcuerdoFormulario implements OnInit {
     solicitud_exitosa: false,
   });
 
+  private readonly data = inject<TipoDocFormData | null>(MAT_DIALOG_DATA, { optional: true });
+
   ngOnInit(): void {
     const idParam = this.activatedRoute.snapshot.params['id'];
     this.id = idParam ? Number(idParam) : null;
     this.accion = this.id ? 'Editar' : 'Nuevo';
     this.listarTipoDocAcu();
+    this.loadFields();
+    console.log('Data', this.data);
   }
 
   private obtenerIdDeUrl(): number | null {
@@ -115,8 +126,15 @@ export class TiposDocumentoAcuerdoFormulario implements OnInit {
     }
 
     this.typedocagreData = { ...this.typedocagreData, documents_approval_id: id };
-    console.log('DATAAA', this.typedocagreData);
-    this.TiposDocumentoAcuerdosService.saveTipoDocAcuerdos(this.typedocagreData).subscribe({
+    //console.log('DATAAA', this.typedocagreData);
+
+    const request$ = this.data
+      ? this.TiposDocumentoAcuerdosService.updateTipoDocAcuerdos(this.typedocagreData)
+      : this.TiposDocumentoAcuerdosService.saveTipoDocAcuerdos(this.typedocagreData);
+
+    console.log('requeeestt  ', request$);
+
+    request$.subscribe({
       next: response => {
         this.isLoading = false;
         if (response.solicitud_exitosa) {
@@ -165,6 +183,18 @@ export class TiposDocumentoAcuerdoFormulario implements OnInit {
   cerrar(): void {
     if (this.dialogRef) {
       this.dialogRef.close();
+    }
+  }
+
+  loadFields() {
+    if (this.data) {
+      this.typedocagreData.description = this.data.document?.description;
+      this.typedocagreData.code = this.data.document?.code;
+      this.typedocagreData.template = this.data.document?.template;
+      this.typedocagreData.number = this.data.document?.number;
+      this.typedocagreData.is_required = this.data.document?.is_required;
+      this.typedocagreData.id = this.data.document?.id;
+      this.tittle = 'Editar Tipo de Documento';
     }
   }
 }

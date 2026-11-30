@@ -79,16 +79,18 @@
         <div style="width: 100%">
           <hr />
         </div>
+
         <div style="width: 100%">
-          <div class="d-grid gap-2 d-md-flex justify-content-md-end align-items-center mb-2">
+          <div class="d-flex flex-wrap gap-2 justify-content-end align-items-center mb-2">
             <small class="me-auto"><b>Total de registros [{{ total }}]</b></small>
 
+            <div class="d-flex gap-2">
 
-
-            <button mat-flat-button type="button" class="btn-columnas"
-              [matMenuTriggerFor]="menuColumnas">
-              <mat-icon>view_column</mat-icon> Mostrar columnas
-            </button>
+              <button mat-flat-button type="button" class="btn-columnas"
+                [matMenuTriggerFor]="menuColumnas">
+                <mat-icon>view_column</mat-icon> Mostrar columnas
+              </button>
+            </div>
 
             <mat-menu #menuColumnas="matMenu" class="menu-columnas">
               <button mat-menu-item type="button" class="restablecer"

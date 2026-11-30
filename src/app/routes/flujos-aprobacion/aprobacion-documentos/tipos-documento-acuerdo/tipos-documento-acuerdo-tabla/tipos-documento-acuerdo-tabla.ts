@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  TemplateRef,
   inject,
   input,
   viewChild,
@@ -14,11 +15,20 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-
+import {
+  MatDialogRef,
+  MAT_DIALOG_DATA,
+  MatDialogModule,
+  MatDialog,
+} from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
+
+import { filter, switchMap } from 'rxjs';
 
 import { TipoDocumentoAcuerdoModel } from 'src/app/models/tipos-documento-acuerdos';
 import { TiposDocumentoAcuerdosService as tipodocacuser } from 'src/app/services/aprobacion-documentos/tipos-documento-acuerdos.service';
+
+import { TiposDocumentoAcuerdoFormulario } from '../tipos-documento-acuerdo-formulario/tipos-documento-acuerdo-formulario';
 
 @Component({
   selector: 'app-tipos-documento-acuerdo-tabla',
@@ -31,6 +41,7 @@ import { TiposDocumentoAcuerdosService as tipodocacuser } from 'src/app/services
     MatIconModule,
     MatPaginatorModule,
     MatTableModule,
+    MatDialogModule,
   ],
   templateUrl: './tipos-documento-acuerdo-tabla.html',
   styleUrl: './tipos-documento-acuerdo-tabla.scss',
@@ -39,9 +50,8 @@ export class TiposDocumentoAcuerdoTabla implements OnInit, AfterViewInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly tiposDocAcuService = inject(tipodocacuser);
-
   readonly paginator = viewChild(MatPaginator);
-  readonly documentsApprovalId = input<number | null>(null);
+  readonly confirmarEliminarTpl = viewChild.required<TemplateRef<unknown>>('confirmarEliminar');
 
   readonly displayedColumns = [
     'id',
@@ -52,10 +62,43 @@ export class TiposDocumentoAcuerdoTabla implements OnInit, AfterViewInit {
     // 'template_path',
     'is_required',
     'documents_approval_id',
+    'acciones',
   ];
 
   readonly pageSizeOptions = [20];
   readonly tipoDocAcuTable = new MatTableDataSource<TipoDocumentoAcuerdoModel>([]);
+
+  private readonly dialog = inject(MatDialog);
+
+  openDialog(row?: TipoDocumentoAcuerdoModel, action?: string): void {
+    this.dialog.open(TiposDocumentoAcuerdoFormulario, {
+      width: '520px',
+      position: { right: '0px' },
+      disableClose: true,
+      data: {
+        document: row,
+        accion: action,
+      },
+    });
+  }
+
+  deleteDocument(row: TipoDocumentoAcuerdoModel): void {
+    this.dialog
+      .open(this.confirmarEliminarTpl(), {
+        width: '400px',
+        data: row,
+      })
+
+      .afterClosed()
+      .pipe(
+        filter(confirmado => confirmado === true),
+        switchMap(() => this.tiposDocAcuService.updateTipoDocAcuerdos({ ...row, is_deleted: true }))
+      )
+      .subscribe({
+        next: () => this.getTiposDocAcuerdo(),
+        error: err => console.error('Error al eliminar', err),
+      });
+  }
 
   ngOnInit(): void {
     const normalize = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -82,17 +125,16 @@ export class TiposDocumentoAcuerdoTabla implements OnInit, AfterViewInit {
   }  */
 
   getTiposDocAcuerdo(): void {
-    // id de la aprobación que viene en la URL: /editar/5
     const idParam = this.route.snapshot.paramMap.get('id');
-
     if (!idParam) {
-      // /crear → no hay id → tabla vacía
       this.tipoDocAcuTable.data = [];
+
       return;
     }
 
     this.tiposDocAcuService.getTipoDocAcuerdos(Number(idParam)).subscribe(data => {
-      this.tipoDocAcuTable.data = data;
+      //this.tipoDocAcuTable.data = data;
+      this.tipoDocAcuTable.data = data.filter(ti => !ti.is_deleted);
       console.log('tipoDocAcuTable', this.tipoDocAcuTable.data);
     });
   }
