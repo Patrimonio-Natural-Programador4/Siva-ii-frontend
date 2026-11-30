@@ -418,6 +418,23 @@ export class EstudiosPreviosEspecifico implements OnInit {
   }
 
   guardarEstudiosPrevios(): void {
+    /* Validaciones para reglas de negoco cristian, se retiran a espera de reunion
+        if (this.errorDistribucionFpn) {
+          this.snackBar.open('La suma de lo que ejecuta FPN y EI debe ser igual a los Aportes FPN', '', { duration: 4000 });
+          return;
+        }
+    
+        if (this.errorDistribucionTotal) {
+          this.snackBar.open('La suma de Aportes EI y Aportes FPN debe ser igual al Valor total', '', { duration: 4000 });
+          return;
+        }
+    
+        if (this.errorFpnSubacuerdo) {
+          this.snackBar.open('Para la modalidad Subacuerdo, Aportes FPN debe ser 0', '', { duration: 4000 });
+          return;
+        }
+          */
+
     console.log(`Evaluacion :: ${JSON.stringify(this.evaluacion)}`);
 
     // Data tarida desde evaluacion de capaciddes
@@ -503,7 +520,6 @@ export class EstudiosPreviosEspecifico implements OnInit {
             prevou_study_id: response.identity,
           };
 
-          //TODO
           this.router.navigate(['/acuerdos/estudios-previos']);
         } else {
           this.snackBar.open(response.mensaje ?? 'Error al guardar', '', { duration: 4000 });
@@ -537,7 +553,38 @@ export class EstudiosPreviosEspecifico implements OnInit {
   get esAcuerdoMarco(): boolean {
     return this.estuPreviosData?.agreement_type_id == 2;
   }
-
+  /* Validaciones para reglas de negoco cristian, se retiran a espera de reunion
+    get sumaEjecucion(): number {
+      const fpn = Number(this.estuPreviosData.total_value_executes_fpn) || 0;
+      const ei = Number(this.estuPreviosData.total_value_executes_ei) || 0;
+      return fpn + ei;
+    }
+  
+    get errorDistribucionFpn(): boolean {
+      const aportesFpn = Number(this.estuPreviosData.contributions_fpn) || 0;
+      // se compara en centavos para evitar errores de decimales (0.1 + 0.2)
+      return Math.round(this.sumaEjecucion * 100) !== Math.round(aportesFpn * 100);
+    }
+  
+    get sumaAportes(): number {
+      const ei = Number(this.estuPreviosData.contributions_ei) || 0;
+      const fpn = Number(this.estuPreviosData.contributions_fpn) || 0;
+      return ei + fpn;
+    }
+  
+    get esSubacuerdo(): boolean {
+      return Number(this.estuPreviosData.modality_id) === 1;
+    }
+  
+    get errorFpnSubacuerdo(): boolean {
+      return this.esSubacuerdo && (Number(this.estuPreviosData.contributions_fpn) || 0) !== 0;
+    }
+  
+    get errorDistribucionTotal(): boolean {
+      const total = Number(this.estuPreviosData.total_value) || 0;
+      return Math.round(this.sumaAportes * 100) !== Math.round(total * 100);
+    }
+  */
   get colClass(): string {
     const w = this.esAcuerdoMarco ? 'col-md-3' : 'col-md-4';
     return w;

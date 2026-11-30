@@ -10,6 +10,7 @@ export class TipoDocumentoAcuerdoModel {
   is_active?: boolean;
   documents_approval_id?: number;
   documents_approval?: string;
+  is_deleted?: boolean;
 
   constructor(data?: Partial<TipoDocumentoAcuerdoModel>) {
     Object.assign(this, data);
