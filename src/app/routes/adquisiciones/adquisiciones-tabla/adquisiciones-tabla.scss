@@ -1,4 +1,3 @@
-
 .adquisiciones-table-wrapper {
   overflow-x: auto;
   border: 1px solid #e2e8f0;
@@ -45,6 +44,20 @@
     font-size: 13px;
     white-space: nowrap;
     border-bottom: 1px solid #e2e8f0;
+  }
+
+  td.mat-column-rubro_vig {
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  td.mat-column-description,
+  td.mat-column-detail,
+  td.mat-column-observations {
+    min-width: 250px;
+    max-width: 350px;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   td.mat-mdc-cell {
@@ -170,4 +183,155 @@
     font-weight: 700;
     color: #dc2626;
   }
+}
+
+
+::ng-deep .mat-mdc-menu-panel.menu-rubros {
+  width: 450px;
+  max-width: 450px !important;
+  max-height: 320px !important;
+  overflow-y: auto;
+  background: #fff !important;
+  border: 1px solid #d1d5db;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1) !important;
+
+  .mat-mdc-menu-content {
+    padding: 0 !important;
+  }
+
+  .rubros-buscar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 8px;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+
+    input {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 14px;
+      outline: none;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+
+      &:focus {
+        border-color: #84cc16;
+        box-shadow: 0 0 0 2px rgba(132, 204, 22, 0.35);
+      }
+    }
+  }
+
+  .rubro-grupo {
+    border-bottom: 1px solid #f3f4f6;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  label {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 0;
+    cursor: pointer;
+
+    input[type='checkbox'] {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      margin-top: 1px;
+      cursor: pointer;
+    }
+  }
+
+  .rubro-largo {
+    padding: 8px 12px;
+    background: #f9fafb;
+
+    &:hover {
+      background: #f3f4f6;
+    }
+
+    input[type='checkbox'] {
+      accent-color: #4f46e5;
+    }
+
+    span {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #1f2937;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .rubro-corto {
+    padding: 5px 12px 5px 36px;
+    background: #fff;
+
+    &:hover {
+      background: #f7fee7;
+    }
+
+    input[type='checkbox'] {
+      width: 14px;
+      height: 14px;
+      accent-color: #65a30d;
+    }
+
+    span {
+      font-size: 12px;
+      line-height: 1.25;
+      color: #4b5563;
+    }
+
+    em {
+      color: #9ca3af;
+    }
+  }
+
+  .rubros-vacio {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #9ca3af;
+  }
+}
+
+
+.form-row {
+  .mat-mdc-form-field {
+    width: 100%;
+  }
+
+  label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+.trigger-rubros {
+  width: 100%;
+  cursor: pointer;
+
+  input {
+    cursor: pointer;
+    caret-color: transparent;
+  }
+
+  mat-icon {
+    color: rgba(0, 0, 0, 0.54);
+    cursor: pointer;
+  }
+}
+
+.btn-limpiar {
+  align-self: flex-start;
+  height: 40px;
 }

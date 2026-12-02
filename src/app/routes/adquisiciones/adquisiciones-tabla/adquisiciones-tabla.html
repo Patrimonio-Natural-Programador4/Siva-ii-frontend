@@ -15,7 +15,7 @@
             <div class="row">
 
               <!-- Buscar -->
-              <div class="col-md-3">
+              <div class="col-md-2">
                 <label for="buscar">Buscar</label>
                 <mat-form-field class="small" appearance="outline">
                   <input matInput id="buscar" name="buscar" #buscar [value]="filtrobusqueda"
@@ -25,11 +25,11 @@
               </div>
 
               <!-- Procesos -->
-              <div class="col-md-3">
+              <div class="col-md-2">
                 <label for="procesos">Filtrar por No. proceso</label>
                 <mat-form-field class="small" appearance="outline">
                   <mat-select id="procesos" name="procesos" multiple [(ngModel)]="id_procesos"
-                    placeholder="Seleccione el proceso" (selectionChange)="filtrarDatos(true)">
+                    placeholder="Seleccione el proceso..." (selectionChange)="filtrarDatos(true)">
                     @for (p of listaProcesos; track p) {
                     <mat-option [value]="p">{{ p }}</mat-option>
                     }
@@ -38,12 +38,12 @@
               </div>
 
               <!-- PAD -->
-              <div class="col-md-3">
+              <div class="col-md-2">
                 <label for="pad">Filtrar por PAD</label>
                 <mat-form-field class="small" appearance="outline">
                   <mat-select id="pad" name="pad" [(ngModel)]="id_pid"
                     (selectionChange)="filtrarDatos(true)">
-                    <mat-option [value]="-1">TODOS</mat-option>
+                    <mat-option [value]="-1">Todos los PIDS</mat-option>
                     @for (p of pads; track p.id) {
                     <mat-option [value]="p.id">{{ p.pad | uppercase }}</mat-option>
                     }
@@ -52,12 +52,12 @@
               </div>
 
               <!-- Actividad -->
-              <div class="col-md-3">
+              <div class="col-md-2">
                 <label for="actividad">Filtrar por actividad</label>
                 <mat-form-field class="small" appearance="outline">
                   <mat-select id="actividad" name="actividad" [(ngModel)]="id_actividad"
                     (selectionChange)="filtrarDatos(true)">
-                    <mat-option [value]="-1">TODAS</mat-option>
+                    <mat-option [value]="-1">Todas las actividades...</mat-option>
                     @for (a of actividades; track a.id) {
                     <mat-option [value]="a.id">{{ a.code }}</mat-option>
                     }
@@ -65,9 +65,53 @@
                 </mat-form-field>
               </div>
 
-              <div class="col-md-3">
-                <button mat-stroked-button type="button" (click)="limpiarFiltros()">
-                  <mat-icon>filter_alt_off</mat-icon> Limpiar filtros
+
+              <!-- Rubros -->
+              <div class="col-md-2">
+                <label for="rubros">Filtrar por rubros</label>
+                <mat-form-field class="small trigger-rubros" appearance="outline"
+                  [matMenuTriggerFor]="menuRubros">
+                  <input matInput id="rubros" name="rubros" readonly
+                    [value]="totalRubrosSeleccionados > 0 ? totalRubrosSeleccionados + ' selec.' : 'Seleccionar rubros...'" />
+                  <mat-icon matSuffix>arrow_drop_down</mat-icon>
+                </mat-form-field>
+
+                <mat-menu #menuRubros="matMenu" class="menu-rubros" (closed)="aplicarRubros()">
+                  <div class="rubros-buscar" (click)="$event.stopPropagation()"
+                    (keydown)="$event.stopPropagation()">
+                    <input type="text" placeholder="Buscar rubros..." [(ngModel)]="busquedaRubro"
+                      name="busquedaRubro" />
+                  </div>
+
+                  @for (r of rubrosFiltrados; track r.largo) {
+                  <div class="rubro-grupo">
+                    <label class="rubro-largo" (click)="$event.stopPropagation()">
+                      <input type="checkbox" [checked]="rubrosLargo.includes(r.largo)"
+                        (change)="toggleRubroLargo(r.largo, $any($event.target).checked)" />
+                      <span>{{ r.largo }}</span>
+                    </label>
+
+                    @for (c of r.cortos; track c.valor) {
+                    <label class="rubro-corto" (click)="$event.stopPropagation()">
+                      <input type="checkbox" [checked]="rubrosCorto.includes(c.valor)"
+                        (change)="toggleRubroCorto(c.valor, $any($event.target).checked)" />
+                      <span>{{ c.corto }} <em>({{ c.year }})</em></span>
+                    </label>
+                    }
+                  </div>
+                  } @empty {
+                  <div class="rubros-vacio">Sin resultados</div>
+                  }
+                </mat-menu>
+              </div>
+
+
+              <!-- Limpiar filtros -->
+              <div class="col-md-2 d-flex flex-column">
+                <label>&nbsp;</label>
+                <button mat-flat-button type="button" class="btn-columnas btn-limpiar"
+                  (click)="limpiarFiltros()">
+                  <mat-icon>filter_list</mat-icon> Limpiar filtros
                 </button>
               </div>
 
@@ -248,7 +292,8 @@
               [ngClass]="getRowClass(row, i)"></tr>
 
             <tr class="mat-row" *matNoDataRow>
-              <td class="mat-cell app-data-table__empty" [attr.colspan]="columnas.length">
+              <td class="mat-cell app-data-table__empty text-center p-3"
+                [attr.colspan]="columnas.length">
                 {{ cargando ? 'Cargando...' : 'No se encontraron registros con ese criterio.' }}
               </td>
             </tr>

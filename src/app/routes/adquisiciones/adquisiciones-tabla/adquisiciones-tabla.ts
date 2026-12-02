@@ -25,7 +25,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PageHeader } from '@shared';
-import { AcquisitionsListSP } from 'src/app/models/acquisitions';
+import { AcquisitionsListSP, RubroArbol } from 'src/app/models/acquisitions';
 import { AcquisitionsService } from 'src/app/services/acquisitions/acquisitions.service';
 
 @Component({
@@ -263,8 +263,8 @@ export class AdquisicionesTabla implements OnInit, AfterViewInit, OnDestroy {
       key: 'value_con',
       label: 'Valor total inicial (contratos)',
       tipo: 'moneda',
-      campo: 'initial_budget_cop',
-      decimales: 2,
+      campo: 'value_con',
+      decimales: 0,
     },
     {
       key: 'total_final_value',
@@ -277,8 +277,8 @@ export class AdquisicionesTabla implements OnInit, AfterViewInit, OnDestroy {
       key: 'total_final_value_con',
       label: 'Valor total final (contratos)',
       tipo: 'moneda',
-      campo: 'final_budget_cop',
-      decimales: 2,
+      campo: 'total_final_value_con',
+      decimales: 0,
     },
     { key: 'acciones', label: 'Acciones', tipo: 'texto' },
   ];
@@ -382,6 +382,11 @@ export class AdquisicionesTabla implements OnInit, AfterViewInit, OnDestroy {
   id_pid = -1;
   id_actividad = -1;
   id_procesos: string[] = [];
+  rubrosArbol: RubroArbol[] = [];
+  busquedaRubro = '';
+  rubrosLargo: string[] = [];
+  rubrosCorto: string[] = [];
+  private rubrosCambiaron = false;
 
   esGestor = true;
   puedeGestionarLineas = true;
@@ -578,13 +583,19 @@ export class AdquisicionesTabla implements OnInit, AfterViewInit, OnDestroy {
       this.filtrobusqueda,
       this.id_pid,
       this.id_actividad,
-      this.id_procesos
+      this.id_procesos,
+      this.rubrosLargo,
+      this.rubrosCorto
     ).subscribe({
       next: response => {
-        console.log('respuesta', response);
-
         this.adquisiciones = response ?? [];
         this.total = response.length > 0 ? response[0].total_records! : 0;
+
+        // arbol rurbos
+        if (this.rubrosArbol.length === 0 && response.length > 0) {
+          this.rubrosArbol = response[0].rubros_arbol ?? [];
+        }
+
         this.calcularTotales();
         this.cargando = false;
         this.cdr.detectChanges();
@@ -656,6 +667,49 @@ export class AdquisicionesTabla implements OnInit, AfterViewInit, OnDestroy {
     this.id_pid = -1;
     this.id_actividad = -1;
     this.id_procesos = [];
+    this.rubrosLargo = [];
+    this.rubrosCorto = [];
+    this.busquedaRubro = '';
+    this.filtrarDatos(true);
+  }
+
+  // ---------- Filtro de rubros ----------
+
+  get rubrosFiltrados(): RubroArbol[] {
+    const q = this.busquedaRubro.trim().toLowerCase();
+    if (!q) return this.rubrosArbol;
+
+    return this.rubrosArbol
+      .map(r =>
+        r.largo.toLowerCase().includes(q)
+          ? r
+          : {
+              ...r,
+              cortos: r.cortos.filter(c => `${c.corto} (${c.year})`.toLowerCase().includes(q)),
+            }
+      )
+      .filter(r => r.largo.toLowerCase().includes(q) || r.cortos.length > 0);
+  }
+
+  get totalRubrosSeleccionados(): number {
+    return this.rubrosLargo.length + this.rubrosCorto.length;
+  }
+
+  toggleRubroLargo(largo: string, checked: boolean) {
+    this.rubrosLargo = checked
+      ? [...this.rubrosLargo, largo]
+      : this.rubrosLargo.filter(r => r !== largo);
+    this.rubrosCambiaron = true;
+  }
+
+  toggleRubroCorto(valor: string, checked: boolean) {
+    this.rubrosCorto = checked ? [valor] : [];
+    this.rubrosCambiaron = true;
+  }
+
+  aplicarRubros() {
+    if (!this.rubrosCambiaron) return;
+    this.rubrosCambiaron = false;
     this.filtrarDatos(true);
   }
 
