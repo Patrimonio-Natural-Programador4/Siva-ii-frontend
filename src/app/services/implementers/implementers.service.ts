@@ -21,6 +21,16 @@ export class ImplementersService {
     return this.http.get<ImplementerModel>(`${this.apiUrl}/${id}`);
   }
 
+  getDocumentTypes(): Observable<{ id: number; name: string }[]> {
+    return this.http.get<{ id: number; name: string }[]>(`${environment.apiUrl2}/tipo-documentos`);
+  }
+
+  getImplementerTypes(): Observable<{ id: number; name: string }[]> {
+    return this.http.get<{ id: number; name: string }[]>(
+      `${environment.apiUrl2}/tipos-implementadoras`
+    );
+  }
+
   saveImplementers(implementer: ImplementerModel): Observable<ResponseRequest> {
     return this.http.post<ResponseRequest>(this.apiUrl, implementer);
   }

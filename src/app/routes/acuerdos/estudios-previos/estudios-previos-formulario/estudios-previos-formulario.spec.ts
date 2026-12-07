@@ -69,10 +69,13 @@ describe('EstudiosPreviosFormulario - productos', () => {
     const headers: HTMLElement[] = Array.from(
       fixture.nativeElement.querySelectorAll('mat-step-header')
     );
-    expect(headers.length).toBe(5);
-    expect(headers[4].textContent).toContain('Desembolsos');
-    expect(headers[3].textContent).toContain('Objetivos, Actividades y Productos');
-    headers[3].click();
+    expect(headers[1].textContent).toContain('Aspectos Financieros');
+    expect(headers[2].textContent).toContain('Aportes');
+    const productosHeader = headers.find(header =>
+      header.textContent?.includes('Objetivos, Actividades y Productos')
+    );
+    expect(productosHeader).toBeDefined();
+    productosHeader!.click();
     fixture.detectChanges();
     drawer.open.and.returnValues(
       resultadoDrawer({ code: '', product: 'Objetivo A' }),
@@ -91,7 +94,9 @@ describe('EstudiosPreviosFormulario - productos', () => {
     component.agregarActividad(objetivo);
     component.agregarProducto(objetivo.actividades[0]);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('tbody').textContent).toContain('Producto A');
+    expect(fixture.nativeElement.querySelector('.products-tree').textContent).toContain(
+      'Producto A'
+    );
     expect(fixture.nativeElement.querySelectorAll('.products-tree__objective').length).toBe(1);
     expect(fixture.nativeElement.querySelectorAll('.products-tree__activity').length).toBe(1);
     expect(fixture.nativeElement.querySelectorAll('.products-tree__product').length).toBe(1);

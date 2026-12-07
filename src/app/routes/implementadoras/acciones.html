@@ -1,0 +1,17 @@
+<page-header />
+<div class="row">
+  <div class="col-sm-12">
+    <mat-card class="app-data-card">
+      <mat-card-header class="app-data-card__header"><mat-card-title>{{ id ? 'Editar' : 'Crear' }} implementadora</mat-card-title></mat-card-header>
+      <mat-card-content>
+        @if (!loadFailed && !loading) {
+          <app-implementadora-formulario [implementadora]="implementadora" [guardando]="saving" (guardar)="guardar($event)" (cancelar)="volver()" />
+        } @else if (loadFailed) {
+          <p>No fue posible cargar la implementadora.</p>
+        } @else {
+          <p>Cargando implementadora...</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

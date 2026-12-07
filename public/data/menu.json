@@ -45,6 +45,12 @@
       "icon": "people"
     },
     {
+      "route": "implementadoras",
+      "name": "Implementadoras",
+      "type": "link",
+      "icon": "business"
+    },
+    {
       "route": "design",
       "name": "administracion",
       "type": "sub",

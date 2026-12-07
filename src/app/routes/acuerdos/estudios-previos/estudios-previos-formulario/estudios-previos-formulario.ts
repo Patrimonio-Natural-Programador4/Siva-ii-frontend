@@ -43,6 +43,10 @@ import {
   productosParaDesembolso,
 } from 'src/app/models/desembolsos-estudio';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { MatTableModule } from '@angular/material/table';
+import { takeUntil } from 'rxjs';
+import { Fuentes } from '../../fuentes/fuentes';
+import { AporteFpn } from 'src/app/models/fuentes';
 
 @Component({
   selector: 'app-estudios-previos-formulario',
@@ -60,6 +64,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     EstudiosPreviosRiesgosTabla,
     TitleCasePipe,
     NgSelectModule,
+    MatTableModule,
   ],
   templateUrl: './estudios-previos-formulario.html',
   styleUrl: './estudios-previos-formulario.scss',
@@ -94,6 +99,7 @@ export class EstudiosPreviosFormulario implements OnInit {
   //states: CapacityAssessmentStateModel[] = [];
   capacity: EvaluacionCapacidadesModel[] = [];
   programs: Programs[] = [];
+  readonly columnasAportes = ['pid', 'pilar', 'actividad', 'nombre', 'aporte', 'acciones'];
 
   estuPreviosData: PreviousStudiesModel = new PreviousStudiesModel({
     precedents: '',
@@ -121,6 +127,7 @@ export class EstudiosPreviosFormulario implements OnInit {
     modality_id: undefined,
     objetivos: [],
     desembolsos: [],
+    aportes_fpn: [],
   });
 
   responseRequest: ResponseRequest = new ResponseRequest({
@@ -146,6 +153,7 @@ export class EstudiosPreviosFormulario implements OnInit {
       this.EstudiosPreviosService.getPorGuid(this.guidEstudio).subscribe({
         next: data => {
           this.estuPreviosData = new PreviousStudiesModel(data);
+          this.estuPreviosData.aportes_fpn = data.aportes_fpn ?? [];
           this.cargandoEstudio = false;
           this.cdr.markForCheck();
         },
@@ -256,6 +264,33 @@ export class EstudiosPreviosFormulario implements OnInit {
       },
     });
     //console.log(this.estuPreviosData);
+  }
+
+  abrirFuentes(): void {
+    const ref = this.drawer.open(Fuentes, { position: 'right', width: 'min(900px, 95vw)' });
+    ref.instance.agregar
+      .pipe(takeUntil(ref.afterDismissed()), takeUntilDestroyed(this.destroyRef))
+      .subscribe(aporte => {
+        const aportes = this.estuPreviosData.aportes_fpn ?? [];
+        if (aportes.some(item => item.adquisition_id === aporte.adquisition_id)) {
+          this.snackBar.open('Esta adquisición ya tiene un aporte FPN agregado', 'Cerrar', {
+            duration: 4000,
+          });
+          return;
+        }
+        this.estuPreviosData.aportes_fpn = [...aportes, aporte];
+        this.changeDetectorRef.markForCheck();
+        ref.dismiss();
+      });
+    ref.instance.cerrar
+      .pipe(takeUntil(ref.afterDismissed()), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => ref.dismiss());
+  }
+
+  quitarAporteFpn(aporte: AporteFpn): void {
+    this.estuPreviosData.aportes_fpn = (this.estuPreviosData.aportes_fpn ?? []).filter(
+      item => item !== aporte
+    );
   }
 
   agregarObjetivo(): void {

@@ -8,6 +8,11 @@ export const routes: Routes = [
     },
     children: [
       {
+        path: 'fuentes',
+        loadComponent: () => import('./fuentes/fuentes').then(m => m.Fuentes),
+        data: { title: 'Fuentes' },
+      },
+      {
         path: '',
         redirectTo: 'listar',
         pathMatch: 'full',

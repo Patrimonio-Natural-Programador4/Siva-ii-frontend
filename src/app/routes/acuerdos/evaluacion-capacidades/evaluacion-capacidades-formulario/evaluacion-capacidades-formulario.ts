@@ -101,7 +101,7 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
     programa: '',
     program_id: 0,
     pid: '',
-    pid_id: 0,
+    pid_id: null,
     implementer: '',
     implementer_id: undefined,
     aproval_request: '',
@@ -162,10 +162,16 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
     const codigo$ = this.guidEvaCapacidades
       ? of(this.evaCapacidadesData.codigo)
       : this.EvaluacionCapacidadesService.getCodigoNumeroMayor().pipe(
-          map(
-            r =>
-              `${this.getImplementerbyid(this.evaCapacidadesData.implementer_id)}-${(parseInt(r.mensaje, 10) || 0) + 1}`
-          )
+          map(r => {
+            if (!r.solicitud_exitosa || !Number.isSafeInteger(r.identity) || r.identity < 0) {
+              throw new Error('No fue posible obtener el consecutivo de evaluación');
+            }
+            const acronimo = this.getImplementerbyid(this.evaCapacidadesData.implementer_id);
+            if (!acronimo) {
+              throw new Error('Seleccione una implementadora con acrónimo');
+            }
+            return `${acronimo}-${r.identity + 1}`;
+          })
         );
 
     codigo$
@@ -203,9 +209,16 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
             this.snackBar.open(response.mensaje ?? 'Error al guardar', '', { duration: 6000 });
           }
         },
-        error: (err: HttpErrorResponse) => {
+        error: (err: unknown) => {
           this.isLoading = false;
-          const mensaje = err.error?.mensaje ?? 'Error al guardar la evaluación de capacidades';
+          const mensaje =
+            err instanceof HttpErrorResponse
+              ? (err.error?.mensaje ??
+                err.error?.detail ??
+                'Error al guardar la evaluación de capacidades')
+              : err instanceof Error
+                ? err.message
+                : 'Error al guardar la evaluación de capacidades';
           this.snackBar.open(mensaje, '', { duration: 10000 });
         },
       });

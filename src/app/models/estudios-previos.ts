@@ -1,5 +1,6 @@
 import { ObjetivoEstudio } from './agreements-products';
 import { DesembolsoEstudio } from './desembolsos-estudio';
+import { AporteFpn } from './fuentes';
 
 export class PreviousStudiesModel {
   id?: number;
@@ -45,6 +46,7 @@ export class PreviousStudiesModel {
   objetivos?: ObjetivoEstudio[];
   desembolsos?: DesembolsoEstudio[];
   framework_agreement_id?: number | null;
+  aportes_fpn?: AporteFpn[];
 
   constructor(data?: Partial<PreviousStudiesModel>) {
     Object.assign(this, data);

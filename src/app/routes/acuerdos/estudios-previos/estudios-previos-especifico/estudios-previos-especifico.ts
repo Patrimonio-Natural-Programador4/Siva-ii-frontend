@@ -42,6 +42,11 @@ import { ModalitiesService } from 'src/app/services/modalidades.service';
 import { ModalidadModel } from 'src/app/models/modalidades';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AcuerdoListModel } from 'src/app/models/acuerdos';
+import { MtxDrawer } from '@ng-matero/extensions/drawer';
+import { takeUntil } from 'rxjs';
+import { Fuentes } from '../../fuentes/fuentes';
+import { AporteFpn } from 'src/app/models/fuentes';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-estudios-previos-especifico',
@@ -93,6 +98,33 @@ export class EstudiosPreviosEspecifico implements OnInit {
   agrement_types: TipoAcuerdoModel[] = [];
   modalities: ModalidadModel[] = [];
   Agrementss: AcuerdoListModel[] = [];
+  private readonly drawer = inject(MtxDrawer);
+  aportesFpn: AporteFpn[] = [];
+  readonly columnasAportes = ['pid', 'pilar', 'actividad', 'nombre', 'aporte', 'acciones'];
+
+  abrirFuentes(): void {
+    const ref = this.drawer.open(Fuentes, { position: 'right', width: 'min(900px, 95vw)' });
+    ref.instance.agregar.pipe(takeUntil(ref.afterDismissed())).subscribe(aporte => {
+      if (this.agregarAporteFpn(aporte)) ref.dismiss();
+    });
+    ref.instance.cerrar.pipe(takeUntil(ref.afterDismissed())).subscribe(() => ref.dismiss());
+  }
+
+  agregarAporteFpn(aporte: AporteFpn): boolean {
+    if (this.aportesFpn.some(item => item.adquisition_id === aporte.adquisition_id)) {
+      this.snackBar.open('Esta adquisición ya tiene un aporte FPN agregado', 'Cerrar', {
+        duration: 4000,
+      });
+      return false;
+    }
+    this.aportesFpn = [...this.aportesFpn, aporte];
+    this.cdr.markForCheck();
+    return true;
+  }
+
+  quitarAporteFpn(aporte: AporteFpn): void {
+    this.aportesFpn = this.aportesFpn.filter(item => item !== aporte);
+  }
 
   estuPreviosData: PreviousStudiesModel = new PreviousStudiesModel({
     id: 0,
@@ -127,6 +159,7 @@ export class EstudiosPreviosEspecifico implements OnInit {
   isSavingAprobacion = false;
   guidEvaluacion = '';
   isLoading = false;
+  isSavingEstudio = false;
   habilitarAcciones = false;
   evaluacion: EvaluacionCapacidadesModel = {};
   historialAprobacion: SolicitudAprobacionHistorial[] = [];
@@ -179,6 +212,7 @@ export class EstudiosPreviosEspecifico implements OnInit {
       this.EstudiosPreviosService.getEstPreviosById(this.idEstPrevios).subscribe({
         next: data => {
           this.estuPreviosData = new PreviousStudiesModel(data);
+          this.aportesFpn = data.aportes_fpn ?? [];
           console.log('data_estudios_previos', this.estuPreviosData);
         },
         error: () => {
@@ -418,6 +452,7 @@ export class EstudiosPreviosEspecifico implements OnInit {
   }
 
   guardarEstudiosPrevios(): void {
+    if (this.isSavingEstudio) return;
     /* Validaciones para reglas de negoco cristian, se retiran a espera de reunion
         if (this.errorDistribucionFpn) {
           this.snackBar.open('La suma de lo que ejecuta FPN y EI debe ser igual a los Aportes FPN', '', { duration: 4000 });
@@ -494,15 +529,24 @@ export class EstudiosPreviosEspecifico implements OnInit {
       program_id,
       agreement_type_id: this.estuPreviosData.agreement_type_id,
       modality_id: this.estuPreviosData.modality_id,
+      aportes_fpn: this.aportesFpn.map(
+        ({ adquisition_id, pid_id, activity_id, complementary_value }) => ({
+          adquisition_id,
+          pid_id,
+          activity_id,
+          complementary_value,
+        })
+      ),
     };
 
     console.log('prueba union', estudios_previos_data);
 
+    this.isSavingEstudio = true;
     const request$ = this.EstudiosPreviosService.saveEstPrevios(estudios_previos_data); // Data que envia   desde el formulario el usuario
 
     request$.subscribe({
       next: response => {
-        this.isLoading = false;
+        this.isSavingEstudio = false;
         if (response.solicitud_exitosa) {
           this.snackBar.open(response.mensaje ?? 'Operación exitosa', '', { duration: 3000 });
 
@@ -525,9 +569,15 @@ export class EstudiosPreviosEspecifico implements OnInit {
           this.snackBar.open(response.mensaje ?? 'Error al guardar', '', { duration: 4000 });
         }
       },
-      error: () => {
-        this.isLoading = false;
-        this.snackBar.open('Error al guardar el estudios previos', '', { duration: 4000 });
+      error: (error: HttpErrorResponse) => {
+        this.isSavingEstudio = false;
+        const message = error.error?.mensaje ?? error.error?.detail;
+        this.snackBar.open(
+          typeof message === 'string' ? message : 'Error al guardar el estudio previo',
+          'Cerrar',
+          { duration: 5000 }
+        );
+        this.cdr.markForCheck();
       },
     });
     console.log(this.estuPreviosData);

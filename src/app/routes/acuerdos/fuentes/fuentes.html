@@ -1,0 +1,152 @@
+<header class="fuentes-header">
+  <h2 class="h5 mb-0">Agregar aportes FPN</h2>
+  <button mat-icon-button type="button" aria-label="Cerrar fuentes" (click)="cerrar.emit()">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+<div class="fuentes-content">
+  <form (ngSubmit)="buscar()" class="row g-3">
+    <div class="col-12">
+      <label for="fuente-actividad" class="form-label">Buscar por actividad</label>
+      <ng-select
+        labelForId="fuente-actividad"
+        name="actividad"
+        [items]="actividades"
+        bindLabel="label"
+        bindValue="id"
+        placeholder="Seleccione una actividad"
+        [(ngModel)]="actividadId"
+        (ngModelChange)="limpiarResultados()"
+        [disabled]="buscando || !catalogosCargados"
+        [loading]="cargandoCatalogos"
+      />
+    </div>
+    <div class="col-12">
+      <label for="fuente-pid" class="form-label">Buscar por PAD</label>
+      <ng-select
+        labelForId="fuente-pid"
+        name="pid"
+        [items]="pids"
+        bindLabel="pad"
+        bindValue="id"
+        placeholder="Seleccione un PID"
+        [(ngModel)]="pidId"
+        (ngModelChange)="limpiarResultados()"
+        [disabled]="buscando || !catalogosCargados"
+        [loading]="cargandoCatalogos"
+      />
+    </div>
+    <div class="col-12">
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        [disabled]="buscando || !catalogosCargados"
+      >
+        <mat-icon>search</mat-icon>
+        {{ buscando ? 'Buscando...' : 'Buscar' }}
+      </button>
+      @if (!catalogosCargados && !cargandoCatalogos) {
+        <button mat-stroked-button type="button" class="ms-2" (click)="cargarCatalogos()">
+          Reintentar carga
+        </button>
+      }
+      <p class="form-text">Seleccione al menos una actividad o un PID.</p>
+    </div>
+  </form>
+
+  <div class="app-data-table-wrapper mt-3">
+    <table mat-table [dataSource]="tabla" class="app-data-table">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef class="fuente-id">ID</th>
+        <td mat-cell *matCellDef="let row" class="fuente-id">{{ row.id }}</td>
+      </ng-container>
+      <ng-container matColumnDef="seleccion">
+        <th mat-header-cell *matHeaderCellDef>Seleccionar</th>
+        <td mat-cell *matCellDef="let row">
+          <input
+            type="radio"
+            name="fuente-seleccionada"
+            [attr.aria-label]="'Seleccionar adquisición ' + row.id"
+            [checked]="seleccionada?.id === row.id"
+            (change)="seleccionar(row)"
+          />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="pid">
+        <th mat-header-cell *matHeaderCellDef>PAD</th>
+        <td mat-cell *matCellDef="let row">{{ row.pad_name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="pilar">
+        <th mat-header-cell *matHeaderCellDef>PILAR</th>
+        <td mat-cell *matCellDef="let row">{{ row.pillar_name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actividad">
+        <th mat-header-cell *matHeaderCellDef>No. de Actividad</th>
+        <td mat-cell *matCellDef="let row">{{ row.activity_code }}</td>
+      </ng-container>
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Detalle</th>
+        <td mat-cell *matCellDef="let row">{{ row.detail }}</td>
+      </ng-container>
+      <ng-container matColumnDef="por_apropiar">
+        <th mat-header-cell *matHeaderCellDef>Por apropiar</th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.appropriate_pending | currency: 'COP' : 'symbol' : '1.0-2' }}
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: columnas"
+        [class.fuente-seleccionada]="seleccionada?.id === row.id"
+      ></tr>
+      <tr *matNoDataRow>
+        <td [attr.colspan]="columnas.length" class="app-data-table__empty">
+          {{
+            busquedaRealizada
+              ? 'No se encontraron adquisiciones.'
+              : 'Realice una búsqueda para seleccionar una fuente.'
+          }}
+        </td>
+      </tr>
+    </table>
+  </div>
+  <mat-paginator
+    [pageSize]="10"
+    [pageSizeOptions]="[10, 25]"
+    showFirstLastButtons
+    aria-label="Paginación de fuentes"
+  />
+
+  <form #aporteForm="ngForm" (ngSubmit)="agregarAporte(aporteForm)">
+    <label for="fuente-monto" class="form-label">Aportes FPN *</label>
+    <input
+      id="fuente-monto"
+      name="monto"
+      type="number"
+      class="form-control"
+      required
+      min="1"
+      [max]="maximo"
+      step="1"
+      [(ngModel)]="monto"
+      [disabled]="!seleccionada"
+      #aporte="ngModel"
+    />
+    @if (seleccionada) {
+      <p class="form-text">Máximo: {{ maximo | currency: 'COP' : 'symbol' : '1.0-2' }}</p>
+    }
+    @if (aporte.invalid && aporte.touched) {
+      <p class="text-danger">
+        El aporte debe ser mayor que cero y no superar el valor por apropiar.
+      </p>
+    }
+    <div class="d-flex justify-content-end gap-2 mt-3">
+      <button mat-stroked-button type="button" (click)="cerrar.emit()">Cancelar</button>
+      <button mat-flat-button color="primary" type="submit" [disabled]="!seleccionada || buscando">
+        Agregar aportes
+      </button>
+    </div>
+  </form>
+</div>
