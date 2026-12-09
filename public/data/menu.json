@@ -13,10 +13,24 @@
       "icon": "people"
     },
     {
-      "route": "tdr",
-      "name": "tdr",
-      "type": "link",
-      "icon": "people"
+      "route": "contratos",
+      "name": "Contratos",
+      "type": "sub",
+      "icon": "people",
+      "children": [
+        {
+          "route": "listado",
+          "name": "Lista",
+          "type": "link",
+          "icon": "description"
+        },
+        {
+          "route": "tdr",
+          "name": "TdR",
+          "type": "link",
+          "icon": "people"
+        }
+      ]
     },
     {
       "route": "roles",
@@ -29,6 +43,12 @@
       "name": "programas",
       "type": "link",
       "icon": "people"
+    },
+    {
+      "route": "implementadoras",
+      "name": "Implementadoras",
+      "type": "link",
+      "icon": "business"
     },
     {
       "route": "design",

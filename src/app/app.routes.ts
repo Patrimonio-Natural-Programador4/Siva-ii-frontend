@@ -38,6 +38,10 @@ export const routes: Routes = [
         loadChildren: () => import('./routes/programs/routes').then(m => m.routes),
       },
       {
+        path: 'implementadoras',
+        loadChildren: () => import('./routes/implementadoras/routes').then(m => m.routes),
+      },
+      {
         path: 'permissions',
         loadChildren: () => import('./routes/permissions/permissions.routes').then(m => m.routes),
       },
@@ -54,7 +58,7 @@ export const routes: Routes = [
         loadChildren: () => import('./routes/acuerdos/routes').then(m => m.routes),
       },
       {
-        path: 'tdr',
+        path: 'contratos',
         loadChildren: () => import('./routes/tdr/routes').then(m => m.routes),
       },
 

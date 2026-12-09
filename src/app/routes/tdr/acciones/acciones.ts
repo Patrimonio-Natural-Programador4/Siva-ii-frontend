@@ -11,7 +11,10 @@ import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
 import { PageHeader } from '@shared';
-import { mapDynamicFieldsToFormly, mapDynamicModelToFormValues } from '@shared/utils/dynamic-form.util';
+import {
+  mapDynamicFieldsToFormly,
+  mapDynamicModelToFormValues,
+} from '@shared/utils/dynamic-form.util';
 import { DynamicFormSchema } from 'src/app/models/dynamic-form';
 import { ListaGenerica } from 'src/app/models/lista-generica';
 import { Listados } from 'src/app/models/listados';
@@ -59,7 +62,7 @@ export class AccionesTdr implements OnInit {
   });
 
   tdrData: Tdr = {
-    guid:null!,
+    guid: null!,
     program_id: null!,
   };
 
@@ -74,14 +77,13 @@ export class AccionesTdr implements OnInit {
     this.accion = this.idRegistro ? 'Editar' : 'Nuevo';
 
     this.getListados();
-
   }
 
   cargarFlujo(): void {
     const programaId = this.tdrData.program_id;
     this.flujos = this.listados[1]?.lista_generica?.filter(f => f.idrelacion === programaId) ?? [];
   }
- 
+
   obtenerCamposTdr(): void {
     const approvalFlowId = this.tdrData.approval_flow_id;
     if (approvalFlowId) {
@@ -108,10 +110,12 @@ export class AccionesTdr implements OnInit {
       },
     });
   }
-  
 
   previsualizar(): void {
-    this.tdrData.tdr_form = mapDynamicModelToFormValues(this.dynamicFormSchema.fields, this.dynamicFormModel);
+    this.tdrData.tdr_form = mapDynamicModelToFormValues(
+      this.dynamicFormSchema.fields,
+      this.dynamicFormModel
+    );
     if (!this.tdrData.tdr_form || Object.keys(this.tdrData.tdr_form).length === 0) {
       this.snackBar.open('El formulario TDR es obligatorio', '', { duration: 3000 });
       return;
@@ -122,35 +126,37 @@ export class AccionesTdr implements OnInit {
     // this.rolData.acceso_controles = this.controles
     //   .filter(c => !!c.checked)
     //   .map(c => new AccesoControles({ id_control: c.identity }));
-      console.log(this.tdrData);
+    console.log(this.tdrData);
 
-      this.serviceTdr.previsualizarTdr(this.tdrData).subscribe({
-        next: response => {
-          this.responseRequest = response;
-          this.isLoading = false;
+    this.serviceTdr.previsualizarTdr(this.tdrData).subscribe({
+      next: response => {
+        this.responseRequest = response;
+        this.isLoading = false;
 
-          // if (response.solicitud_exitosa) {
-          //   this.snackBar.open(esNuevo ? 'TDR creado correctamente' : 'TDR actualizado correctamente', '', {
-          //     duration: 3000,
-          //   });
-          //   this.router.navigate(['/tdr/listar']);
-          //   return;
-          // }
+        // if (response.solicitud_exitosa) {
+        //   this.snackBar.open(esNuevo ? 'TDR creado correctamente' : 'TDR actualizado correctamente', '', {
+        //     duration: 3000,
+        //   });
+        //   this.router.navigate(['/contratos/tdr']);
+        //   return;
+        // }
 
-          // this.snackBar.open(response.mensaje || 'La operación no fue exitosa', '', { duration: 3000 });
-        },
-        error: () => {
-          // this.isLoading = false;
-          // this.snackBar.open(esNuevo ? 'Error al crear el TDR' : 'Error al actualizar el TDR', '', {
-          //   duration: 3000,
-          // });
-        },
-      });
+        // this.snackBar.open(response.mensaje || 'La operación no fue exitosa', '', { duration: 3000 });
+      },
+      error: () => {
+        // this.isLoading = false;
+        // this.snackBar.open(esNuevo ? 'Error al crear el TDR' : 'Error al actualizar el TDR', '', {
+        //   duration: 3000,
+        // });
+      },
+    });
   }
 
-
   guardarTdr(): void {
-    this.tdrData.tdr_form = mapDynamicModelToFormValues(this.dynamicFormSchema.fields, this.dynamicFormModel);
+    this.tdrData.tdr_form = mapDynamicModelToFormValues(
+      this.dynamicFormSchema.fields,
+      this.dynamicFormModel
+    );
     if (!this.tdrData.tdr_form || Object.keys(this.tdrData.tdr_form).length === 0) {
       this.snackBar.open('El formulario TDR es obligatorio', '', { duration: 3000 });
       return;
@@ -162,34 +168,42 @@ export class AccionesTdr implements OnInit {
     //   .filter(c => !!c.checked)
     //   .map(c => new AccesoControles({ id_control: c.identity }));
 
-      const esNuevo = !this.tdrData.guid || this.tdrData.guid === null!;
-      const request$ = esNuevo ? this.serviceTdr.saveTdr(this.tdrData) : this.serviceTdr.updateTdr(this.tdrData);
+    const esNuevo = !this.tdrData.guid || this.tdrData.guid === null!;
+    const request$ = esNuevo
+      ? this.serviceTdr.saveTdr(this.tdrData)
+      : this.serviceTdr.updateTdr(this.tdrData);
 
-      request$.subscribe({
-        next: response => {
-          this.responseRequest = response;
-          this.isLoading = false;
+    request$.subscribe({
+      next: response => {
+        this.responseRequest = response;
+        this.isLoading = false;
 
-          if (response.solicitud_exitosa) {
-            this.snackBar.open(esNuevo ? 'TDR creado correctamente' : 'TDR actualizado correctamente', '', {
+        if (response.solicitud_exitosa) {
+          this.snackBar.open(
+            esNuevo ? 'TDR creado correctamente' : 'TDR actualizado correctamente',
+            '',
+            {
               duration: 3000,
-            });
-            this.router.navigate(['/tdr/listar']);
-            return;
-          }
+            }
+          );
+          this.router.navigate(['/contratos/tdr']);
+          return;
+        }
 
-          this.snackBar.open(response.mensaje || 'La operación no fue exitosa', '', { duration: 3000 });
-        },
-        error: () => {
-          this.isLoading = false;
-          this.snackBar.open(esNuevo ? 'Error al crear el TDR' : 'Error al actualizar el TDR', '', {
-            duration: 3000,
-          });
-        },
-      });
+        this.snackBar.open(response.mensaje || 'La operación no fue exitosa', '', {
+          duration: 3000,
+        });
+      },
+      error: () => {
+        this.isLoading = false;
+        this.snackBar.open(esNuevo ? 'Error al crear el TDR' : 'Error al actualizar el TDR', '', {
+          duration: 3000,
+        });
+      },
+    });
   }
 
   volver(): void {
-    this.router.navigate(['/tdr/listar']);
+    this.router.navigate(['/contratos/tdr']);
   }
 }

@@ -1,0 +1,60 @@
+<form #form="ngForm" novalidate (ngSubmit)="enviar(form)">
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label" for="name">Nombre *</label>
+      <input id="name" name="name" type="text" class="form-control" required maxlength="100" [(ngModel)]="implementadora.name" #name="ngModel" />
+      @if (name.invalid && name.touched) { <div class="text-danger">Este campo es requerido.</div> }
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label" for="acronym">Acrónimo *</label>
+      <input id="acronym" name="acronym" type="text" class="form-control" required maxlength="50" [(ngModel)]="implementadora.acronym" #acronym="ngModel" />
+      @if (acronym.invalid && acronym.touched) { <div class="text-danger">Este campo es requerido.</div> }
+    </div>
+    <div class="col-12 mb-3">
+      <label class="form-label" for="description">Descripción</label>
+      <textarea id="description" name="description" class="form-control" rows="3" [(ngModel)]="implementadora.description"></textarea>
+    </div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label" for="identification_type">Tipo de identificación *</label>
+      <select id="identification_type" name="identification_type" class="form-select" required [(ngModel)]="implementadora.identification_type" #identificationType="ngModel">
+        <option [ngValue]="undefined">Seleccione un tipo</option>
+        @for (tipo of tiposDocumento; track tipo.id) { <option [ngValue]="tipo.id">{{ tipo.name }}</option> }
+      </select>
+      @if (identificationType.invalid && identificationType.touched) { <div class="text-danger">Este campo es requerido.</div> }
+    </div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label" for="identification_number">Número de identificación</label>
+      <input id="identification_number" name="identification_number" type="text" inputmode="numeric" pattern="[0-9]{1,19}" maxlength="19" class="form-control" [(ngModel)]="implementadora.identification_number" #identificationNumber="ngModel" />
+      @if (identificationNumber.invalid && identificationNumber.touched) { <div class="text-danger">Ingrese solo dígitos.</div> }
+    </div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label" for="identification_dv">Dígito de verificación</label>
+      <input id="identification_dv" name="identification_dv" type="number" min="0" max="9" step="1" pattern="[0-9]" class="form-control" [(ngModel)]="implementadora.identification_dv" #dv="ngModel" />
+      @if (dv.invalid && dv.touched) { <div class="text-danger">Ingrese un dígito entre 0 y 9.</div> }
+    </div>
+    <div class="col-md-4 mb-3"><label class="form-label" for="address">Dirección</label><input id="address" name="address" type="text" maxlength="120" class="form-control" [(ngModel)]="implementadora.address" /></div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label" for="phone">Teléfono</label>
+      <input id="phone" name="phone" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="100" class="form-control" [(ngModel)]="implementadora.phone" #phone="ngModel" />
+      @if (phone.invalid && phone.touched) { <div class="text-danger">Ingrese solo dígitos.</div> }
+    </div>
+    <div class="col-md-4 mb-3"><label class="form-label" for="email">Correo</label><input id="email" name="email" type="text" maxlength="120" class="form-control" [(ngModel)]="implementadora.email" /></div>
+    <div class="col-md-4 mb-3"><label class="form-label" for="web_page">Página web</label><input id="web_page" name="web_page" type="text" maxlength="255" class="form-control" [(ngModel)]="implementadora.web_page" /></div>
+    <div class="col-md-4 mb-3"><label class="form-label" for="manager">Representante legal</label><input id="manager" name="manager" type="text" maxlength="255" class="form-control" [(ngModel)]="implementadora.manager" /></div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label" for="type_id">Tipo de implementadora</label>
+      <select id="type_id" name="type_id" class="form-select" [(ngModel)]="implementadora.type_id">
+        <option [ngValue]="null">Seleccione un tipo</option>
+        @for (tipo of tiposImplementadora; track tipo.id) { <option [ngValue]="tipo.id">{{ tipo.name }}</option> }
+      </select>
+    </div>
+    <div class="col-md-4 mb-3"><label class="form-label" for="sicof_name">Nombre Sicof</label><input id="sicof_name" name="sicof_name" type="text" maxlength="225" class="form-control" [(ngModel)]="implementadora.sicof_name" /></div>
+    <div class="col-md-4 mb-3 d-flex align-items-center">
+      <div class="form-check"><input id="is_international" name="is_international" type="checkbox" class="form-check-input" [(ngModel)]="implementadora.is_international" /><label class="form-check-label" for="is_international">Es internacional</label></div>
+    </div>
+  </div>
+  <div class="d-flex justify-content-end gap-2 mb-3">
+    <button mat-stroked-button type="button" [disabled]="guardando" (click)="cancelar.emit()">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="guardando || !catalogosCargados">Guardar</button>
+  </div>
+</form>

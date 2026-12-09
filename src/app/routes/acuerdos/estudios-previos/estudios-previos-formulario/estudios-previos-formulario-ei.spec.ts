@@ -2,22 +2,28 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { MtxDrawer } from '@ng-matero/extensions/drawer';
+import { MtxDrawer, MtxDrawerRef } from '@ng-matero/extensions/drawer';
 import { PageHeader } from '@shared';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { EstudiosPreviosService } from 'src/app/services/estudios-previos/estudios-previos.service';
 import { ImplementersService } from 'src/app/services/implementers/implementers.service';
 import { EvaluacionCapacidadesService } from 'src/app/services/evaluacion-capacidades/evaluacion-capacidades.service';
 import { ProgramsService } from 'src/app/services/programs.service';
 import { EstudiosPreviosFormulario } from './estudios-previos-formulario';
+import { Fuentes } from '../../fuentes/fuentes';
+import { AporteFpn } from 'src/app/models/fuentes';
+import { FuentesService } from 'src/app/services/fuentes/fuentes.service';
+import { PidsService } from 'src/app/services/pids/pids.service';
 
 @Component({ selector: 'page-header', template: '' })
 class PageHeaderStub {}
 
 describe('EstudiosPreviosFormulario - campos EI', () => {
   let estudios: jasmine.SpyObj<EstudiosPreviosService>;
+  let drawer: jasmine.SpyObj<MtxDrawer>;
 
   beforeEach(() => {
+    drawer = jasmine.createSpyObj<MtxDrawer>('drawer', ['open']);
     estudios = jasmine.createSpyObj<EstudiosPreviosService>('estudios', [
       'saveEstPrevios',
       'updateEstPrevios',
@@ -26,12 +32,14 @@ describe('EstudiosPreviosFormulario - campos EI', () => {
     ]);
     estudios.getEstadosDesembolso.and.returnValue(of([]));
     TestBed.configureTestingModule({
-      imports: [EstudiosPreviosFormulario],
+      imports: [EstudiosPreviosFormulario, Fuentes],
       providers: [
         provideRouter([]),
         provideNoopAnimations(),
         { provide: ActivatedRoute, useValue: { snapshot: { params: {} } } },
-        { provide: MtxDrawer, useValue: {} },
+        { provide: MtxDrawer, useValue: drawer },
+        { provide: FuentesService, useValue: {} },
+        { provide: PidsService, useValue: {} },
         { provide: EstudiosPreviosService, useValue: estudios },
         { provide: ImplementersService, useValue: { getImplementers: () => of([]) } },
         { provide: EvaluacionCapacidadesService, useValue: { getEvaCapacidades: () => of([]) } },
@@ -92,6 +100,81 @@ describe('EstudiosPreviosFormulario - campos EI', () => {
     expect(estudios.updateEstPrevios).toHaveBeenCalledWith(
       jasmine.objectContaining({ contact_ei: 'Nuevo contacto', participants_ei: '' })
     );
+    expect(estudios.saveEstPrevios).not.toHaveBeenCalled();
+  });
+
+  it('recupera aportes, abre fuentes y guarda las altas y bajas al editar', async () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: { snapshot: { params: { guid: 'estudio-prueba' } } },
+    });
+    const existente: AporteFpn = {
+      id: 1,
+      adquisition_id: 10,
+      pid_id: 2,
+      activity_id: 4,
+      complementary_value: 100,
+      pid_name: 'PID existente',
+    };
+    estudios.getPorGuid.and.returnValue(
+      of({
+        guid: 'estudio-prueba',
+        aportes_fpn: [existente],
+      })
+    );
+    const ref = jasmine.createSpyObj<MtxDrawerRef<Fuentes>>(
+      'fuentesRef',
+      ['afterDismissed', 'dismiss'],
+      {
+        instance: TestBed.createComponent(Fuentes).componentInstance,
+      }
+    );
+    ref.afterDismissed.and.returnValue(new Subject<undefined>());
+    drawer.open.and.returnValue(ref);
+    const fixture = TestBed.createComponent(EstudiosPreviosFormulario);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const headers = Array.from(root.querySelectorAll<HTMLElement>('mat-step-header'));
+    expect(headers[1].textContent).toContain('Aspectos Financieros');
+    expect(headers[2].textContent).toContain('Aportes');
+    headers[2].click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('PID existente');
+    const abrir = Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find(button =>
+      button.textContent?.includes('Agregar aportes FPN')
+    )!;
+    abrir.click();
+    expect<unknown>(drawer.open.calls.mostRecent().args[0]).toBe(Fuentes);
+    expect(drawer.open.calls.mostRecent().args[1]).toEqual(
+      jasmine.objectContaining({ position: 'right' })
+    );
+    ref.instance.agregar.emit(existente);
+    expect(ref.dismiss).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.estuPreviosData.aportes_fpn?.length).toBe(1);
+    const nuevo: AporteFpn = {
+      adquisition_id: 20,
+      pid_id: 3,
+      activity_id: 5,
+      complementary_value: 200,
+      pid_name: 'PID nuevo',
+    };
+    ref.instance.agregar.emit(nuevo);
+    fixture.detectChanges();
+    expect(ref.dismiss).toHaveBeenCalled();
+    expect(root.textContent).toContain('PID nuevo');
+    expect(estudios.updateEstPrevios).not.toHaveBeenCalled();
+    root.querySelector<HTMLButtonElement>('[aria-label="Quitar aporte FPN"]')!.click();
+    estudios.updateEstPrevios.and.returnValue(of({ solicitud_exitosa: false, mensaje: 'Prueba' }));
+    fixture.componentInstance.guardarEstudiosPrevios(false);
+    expect(estudios.updateEstPrevios).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        guid: 'estudio-prueba',
+        aportes_fpn: [nuevo],
+      })
+    );
+    fixture.componentInstance.quitarAporteFpn(nuevo);
+    fixture.componentInstance.guardarEstudiosPrevios(false);
+    expect(estudios.updateEstPrevios.calls.mostRecent().args[0].aportes_fpn).toEqual([]);
     expect(estudios.saveEstPrevios).not.toHaveBeenCalled();
   });
 });

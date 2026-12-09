@@ -140,7 +140,7 @@
           <!-- Crear estudio previo -->
 
           <mat-step>
-            <ng-template matStepLabel>Crear estudio previo </ng-template>
+            <ng-template matStepLabel>Información general</ng-template>
 
             <!--
             <mat-card-header class="app-data-card__header pb-2">
@@ -453,6 +453,104 @@
             </mat-card-content>
 
             <!-- Botones de AcciOn -->
+            <mat-card-actions align="end" class="p-3  border-top mt-3"
+              style="border-top: none !important;">
+              <div class="step-actions between w-100">
+                <button mat-stroked-button matStepperPrevious>
+                  <i class="bi bi-arrow-left me-1"></i><mat-icon>arrow_back</mat-icon>Atrás
+                </button>
+                <button mat-raised-button color="primary" matStepperNext
+                  matTooltip="Continuar al paso 2"
+                  matTooltipPosition="above"><mat-icon>directions_alt</mat-icon>Continuar</button>
+              </div>
+            </mat-card-actions>
+          </mat-step>
+          <mat-step>
+            <ng-template matStepLabel>Aportes</ng-template>
+
+            <!--
+            <mat-card-header class="app-data-card__header pb-2">
+              <mat-card-title>{{ accion }} Estudios Previos</mat-card-title>
+            </mat-card-header>-->
+
+            <mat-card-content class="pt-3">
+              <form novalidate #fEvaluacion="ngForm" class="programs-form">
+
+                <button mat-flat-button color="primary" type="button" (click)="abrirFuentes()" [disabled]="isSavingEstudio">
+                  <mat-icon>add</mat-icon>Agregar aportes FPN
+                </button>
+                <div class="app-data-table-wrapper mt-3">
+                  <table mat-table [dataSource]="aportesFpn" class="app-data-table">
+                    <ng-container matColumnDef="pid"><th mat-header-cell *matHeaderCellDef>PID</th><td mat-cell *matCellDef="let row">{{ row.pid_name }}</td></ng-container>
+                    <ng-container matColumnDef="pilar"><th mat-header-cell *matHeaderCellDef>PILAR</th><td mat-cell *matCellDef="let row">{{ row.pillar_name }}</td></ng-container>
+                    <ng-container matColumnDef="actividad"><th mat-header-cell *matHeaderCellDef>No. de Actividad</th><td mat-cell *matCellDef="let row">{{ row.activity_code }}</td></ng-container>
+                    <ng-container matColumnDef="nombre"><th mat-header-cell *matHeaderCellDef>Detalle</th><td mat-cell *matCellDef="let row">{{ row.detail }}</td></ng-container>
+                    <ng-container matColumnDef="aporte"><th mat-header-cell *matHeaderCellDef>Aportes FPN</th><td mat-cell *matCellDef="let row">{{ row.complementary_value | currency:'COP':'symbol':'1.0-0' }}</td></ng-container>
+                    <ng-container matColumnDef="acciones"><th mat-header-cell *matHeaderCellDef>Acciones</th><td mat-cell *matCellDef="let row"><button mat-icon-button type="button" aria-label="Quitar aporte FPN" [disabled]="isSavingEstudio" (click)="quitarAporteFpn(row)"><mat-icon>delete</mat-icon></button></td></ng-container>
+                    <tr mat-header-row *matHeaderRowDef="columnasAportes"></tr>
+                    <tr mat-row *matRowDef="let row; columns: columnasAportes"></tr>
+                    <tr *matNoDataRow><td [attr.colspan]="columnasAportes.length" class="app-data-table__empty">No se han agregado aportes FPN.</td></tr>
+                  </table>
+                </div>
+                <!-- ==================== SECCIÓN 2: Aportes ==================== -->
+                <!-- <div class="row g-3 mb-4 form-section">
+
+                  <div class="col-md-4">
+                    <label for="total_value" class="form-label ">Valor total</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="total_value" name="total_value" type="number" class="form-control"
+                        placeholder="0.00" min="0" [(ngModel)]="estuPreviosData.total_value" />
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="contributions_ei" class="form-label ">Aportes EI</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="contributions_ei" name="contributions_ei" type="number"
+                        class="form-control" placeholder="0.00" min="0"
+                        [(ngModel)]="estuPreviosData.contributions_ei" />
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="contributions_fpn" class="form-label ">Aportes FPN</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="contributions_fpn" name="contributions_fpn" type="number"
+                        class="form-control" placeholder="0.00" min="0"
+                        [(ngModel)]="estuPreviosData.contributions_fpn" />
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="total_value_executes_fpn" class="form-label ">Valor total que
+                      ejecuta FPN</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="total_value_executes_fpn" name="total_value_executes_fpn"
+                        type="number" class="form-control" placeholder="0.00" min="0"
+                        [(ngModel)]="estuPreviosData.total_value_executes_fpn" />
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="total_value_executes_ei" class="form-label ">Valor total que
+                      ejecuta EI</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="total_value_executes_ei" name="total_value_executes_ei"
+                        type="number" class="form-control" placeholder="0.00" min="0"
+                        [(ngModel)]="estuPreviosData.total_value_executes_ei" />
+                    </div>
+                  </div>
+                </div> -->
+
+              </form>
+            </mat-card-content>
+
+            <!-- Botones de AcciOn -->
 
             <mat-card-actions align="end" class="p-3  border-top mt-3"
               style="border-top: none !important;">
@@ -498,9 +596,9 @@
 
 
                   <button mat-flat-button color="primary" type="button"
-                    (click)="guardarEstudiosPrevios()" [disabled]="isLoading || !fEvaluacion.valid">
+                    (click)="guardarEstudiosPrevios()" [disabled]="isSavingEstudio || !fEvaluacion.valid">
                     <mat-icon>save</mat-icon>
-                    @if (isLoading) {
+                    @if (isSavingEstudio) {
                     <mat-spinner diameter="18" class="d-inline-block me-2"></mat-spinner>
                     Guardando...
                     } @else {
@@ -513,7 +611,6 @@
               </div>
             </mat-card-actions>
           </mat-step>
-
         </mat-vertical-stepper>
       </mat-card-content>
     </mat-card>

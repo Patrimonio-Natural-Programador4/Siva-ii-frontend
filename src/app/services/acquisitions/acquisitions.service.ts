@@ -34,13 +34,17 @@ export class AcquisitionsService {
     procesos: string[] = [],
     rubros: string[] = [],
     rubros_cortos: string[] = [],
-    cod_actividad: string | null = null
+    cod_actividad: string | null = null,
+    implementer_id = -1,
+    filter_status = false
   ): Observable<AcquisitionsListSP[]> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('filtro', filtro ?? '')
       .set('pid', (pid ?? -1).toString())
       .set('actividad', (actividad ?? -1).toString());
+    if (implementer_id !== -1) params = params.set('implementer_id', implementer_id);
+    if (filter_status) params = params.set('filter_status', true);
     console.log(
       `page ${page}, filtro ${filtro}, pid ${pid}, actividad ${actividad}, procesos ${procesos}, rubros ${rubros}, rubrosCortos ${rubros_cortos}`
     );

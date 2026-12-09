@@ -26,7 +26,7 @@ import { Router } from '@angular/router';
   templateUrl: './listar.html',
   styleUrl: './listar.scss',
 })
-export class ListarTdr  implements OnInit, AfterViewInit {
+export class ListarTdr implements OnInit, AfterViewInit {
   private readonly router = inject(Router);
   readonly paginator = viewChild(MatPaginator);
 
@@ -38,14 +38,10 @@ export class ListarTdr  implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    const paginator = this.paginator();
-    if (paginator) {
-    }
+    this.paginator();
   }
-
 
   crearTdr(): void {
-    this.router.navigate(['/tdr/crear']);
+    this.router.navigate(['/contratos/tdr/crear']);
   }
-
 }

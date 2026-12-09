@@ -4,42 +4,50 @@ export const routes: Routes = [
   {
     path: '',
     data: {
-      title: 'Terminos de referencia (TDR)',
+      title: 'Contratos',
     },
     children: [
       {
         path: '',
-        redirectTo: 'listar',
+        redirectTo: 'listado',
         pathMatch: 'full',
       },
       {
-        path: 'listar',
+        path: 'listado',
+        loadComponent: () =>
+          import('./listado-contratos/listado-contratos.component').then(m => m.ListarContratos),
+        data: {
+          title: 'Lista de contratos',
+        },
+      },
+      {
+        path: 'tdr',
         loadComponent: () => import('./listar').then(m => m.ListarTdr),
         data: {
-          title: 'Lista de TDR',
+          title: 'TdR',
         },
       },
       {
-        path: 'crear',
+        path: 'tdr/crear',
         loadComponent: () => import('./acciones/acciones').then(m => m.AccionesTdr),
         data: {
-          title: 'Crear TDR',
+          title: 'Crear TdR',
         },
       },
       {
-        path: 'editar/:id',
+        path: 'tdr/editar/:id',
         loadComponent: () => import('./acciones/acciones').then(m => m.AccionesTdr),
         data: {
-          title: 'Editar TDR',
+          title: 'Editar TdR',
         },
       },
       {
-        path: 'detalle/:id',
+        path: 'tdr/detalle/:id',
         loadComponent: () => import('./detalle/detalle').then(m => m.DetalleTdr),
         data: {
-          title: 'Detalle de TDR',
+          title: 'Detalle de TdR',
         },
-      }
+      },
     ],
   },
 ];

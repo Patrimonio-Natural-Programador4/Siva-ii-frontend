@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+
+.fuentes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-bottom: 1px solid #e1e3ea;
+}
+
+.fuentes-content {
+  padding: 1rem;
+}
+
+.app-data-table {
+  min-width: 700px;
+}
+
+.fuente-seleccionada {
+  background-color: #edf4ff;
+}
+
+.fuente-id {
+  display: none;
+}
