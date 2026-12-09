@@ -101,7 +101,7 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
     programa: '',
     program_id: 0,
     pid: '',
-    pid_id: 0,
+    pid_id: null,
     implementer: '',
     implementer_id: undefined,
     aproval_request: '',

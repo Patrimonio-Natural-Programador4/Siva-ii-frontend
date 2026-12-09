@@ -15,7 +15,7 @@ export class EvaluacionCapacidadesModel {
   programa?: string;
   program_id?: number;
   pid?: string;
-  pid_id?: number;
+  pid_id?: number | null;
   implementer?: string;
   implementer_type?: string | null;
   implementer_id?: number;
@@ -56,7 +56,7 @@ export interface EvaluacionCapacidadListSP {
   end_date?: Date | string | null;
   program_id?: number;
   program_name?: string;
-  pid_id?: number;
+  pid_id?: number | null;
   pad_name?: string;
   persons_id?: number;
   persons_name?: string;

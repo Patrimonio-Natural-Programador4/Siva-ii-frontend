@@ -279,7 +279,9 @@
                     <label for="modality_id" class="form-label">Modalidad</label>
                     <ng-select #selMod labelForId="modality_id" name="modality_id" appendTo="body"
                       placeholder="Seleccione modalidad" notFoundText="Sin resultados"
-                      [searchable]="false" [(ngModel)]="estuPreviosData.modality_id">
+                      [searchable]="false" [(ngModel)]="estuPreviosData.modality_id"
+                      (ngModelChange)="onModalidadChange($event)">
+                      <!--- Al cambiar, onModalidadChange() guarda el valor y llama a sincronizar -->
                       <ng-template ng-header-tmp>
                         <input type="text" class="form-control form-control-sm"
                           placeholder="Buscar..."
@@ -336,6 +338,13 @@
                 </div>
 
                 <!-- ==================== SECCIÓN 2: ASPECTOS FINANCIEROS ==================== -->
+                <!-- Reglas:
+                  - Todas las modalidades: Valor total = Aportes EI + Aportes FPN
+                  - Subacuerdo:  Ejecutado EI = Aportes FPN y Ejecutado FPN = 0 (automáticos y bloqueados)
+                  - Convenio:    Ejecutado FPN = Aportes FPN y Ejecutado EI = 0 (automáticos y bloqueados)
+                  - Coejecución: Ejecutado FPN = Aportes FPN − Ejecutado EI (editables y validados) -->
+
+
                 <div class="row g-3 mb-4 form-section">
                   <div class="col-12">
                     <h6 class="form-section__title">
@@ -345,59 +354,8 @@
                   </div>
 
 
-                  <div class="col-md-4">
-                    <label for="total_value" class="form-label ">Valor total</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input id="total_value" name="total_value" type="number" class="form-control"
-                        placeholder="0.00" min="0" [(ngModel)]="estuPreviosData.total_value" />
-                    </div>
-                  </div>
 
-                  <div class="col-md-4">
-                    <label for="contributions_ei" class="form-label ">Aportes EI</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input id="contributions_ei" name="contributions_ei" type="number"
-                        class="form-control" placeholder="0.00" min="0"
-                        [(ngModel)]="estuPreviosData.contributions_ei" />
-                    </div>
-                  </div>
-
-                  <div class="col-md-4">
-                    <label for="contributions_fpn" class="form-label ">Aportes FPN</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input id="contributions_fpn" name="contributions_fpn" type="number"
-                        class="form-control" placeholder="0.00" min="0"
-                        [(ngModel)]="estuPreviosData.contributions_fpn" />
-                    </div>
-                  </div>
-
-                  <div class="col-md-6">
-                    <label for="total_value_executes_fpn" class="form-label ">Valor total que
-                      ejecuta FPN</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input id="total_value_executes_fpn" name="total_value_executes_fpn"
-                        type="number" class="form-control" placeholder="0.00" min="0"
-                        [(ngModel)]="estuPreviosData.total_value_executes_fpn" />
-                    </div>
-                  </div>
-
-                  <div class="col-md-6">
-                    <label for="total_value_executes_ei" class="form-label ">Valor total que
-                      ejecuta EI</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input id="total_value_executes_ei" name="total_value_executes_ei"
-                        type="number" class="form-control" placeholder="0.00" min="0"
-                        [(ngModel)]="estuPreviosData.total_value_executes_ei" />
-                    </div>
-                  </div>
-
-                  <!---  Validaciones para reglas de negoco cristian, se retiran a espera de reunion
-
+                  <!-- Valor total -->
                   <div class="col-md-4">
                     <label for="total_value" class="form-label">Valor total</label>
                     <div class="input-group">
@@ -408,6 +366,7 @@
                     </div>
                   </div>
 
+                  <!-- Aportes EI -->
                   <div class="col-md-4">
                     <label for="contributions_ei" class="form-label">Aportes EI</label>
                     <div class="input-group">
@@ -419,6 +378,7 @@
                     </div>
                   </div>
 
+                  <!-- Aportes FPN -->
                   <div class="col-md-4">
                     <label for="contributions_fpn" class="form-label">Aportes FPN</label>
                     <div class="input-group">
@@ -426,29 +386,25 @@
                       <input id="contributions_fpn" name="contributions_fpn" type="number"
                         class="form-control" placeholder="0.00" min="0"
                         [(ngModel)]="estuPreviosData.contributions_fpn"
-                        [class.is-invalid]="errorDistribucionTotal || errorFpnSubacuerdo" />
+                        (ngModelChange)="onAportesFpnChange($event)"
+                        [class.is-invalid]="errorDistribucionTotal" />
+                      <!-- onAportesFpnChange() guarda el valor y llama a sincronizar -->
                     </div>
                   </div>
-
+                  <!-- mensaje erro  -->
                   @if (errorDistribucionTotal) {
                   <div class="col-12">
                     <div class="text-danger small">
                       La suma de Aportes EI y Aportes FPN
                       ({{ sumaAportes | currency: 'COP':'symbol':'1.0-0' }})
                       debe ser igual al Valor total
-                      ({{ (estuPreviosData.total_value || 0) | currency: 'COP':'symbol':'1.0-0' }}).
+                      ({{ valorTotal | currency: 'COP':'symbol':'1.0-0' }}).
                     </div>
                   </div>
                   }
 
-                  @if (errorFpnSubacuerdo) {
-                  <div class="col-12">
-                    <div class="text-danger small">
-                      Para la modalidad Subacuerdo, Aportes FPN debe ser 0.
-                    </div>
-                  </div>
-                  }
-
+                  <!-- Valor total que ejecuta FPN -->
+                  <!-- Bloqueado en Subacuerdo (= 0) y Convenio (= Aportes FPN): lo llena sincronizar-->
                   <div class="col-md-6">
                     <label for="total_value_executes_fpn" class="form-label">Valor total que ejecuta
                       FPN</label>
@@ -457,10 +413,12 @@
                       <input id="total_value_executes_fpn" name="total_value_executes_fpn"
                         type="number" class="form-control" placeholder="0.00" min="0"
                         [(ngModel)]="estuPreviosData.total_value_executes_fpn"
-                        [class.is-invalid]="errorDistribucionFpn" />
+                        [disabled]="bloquearEjecutaFpn" [class.is-invalid]="errorEjecucionFpn" />
                     </div>
                   </div>
 
+                  <!-- Valor total que ejecuta EI -->
+                  <!-- Bloqueado en Subacuerdo (= Aportes FPN) y Convenio (= 0): lo llena sincronizar-->
                   <div class="col-md-6">
                     <label for="total_value_executes_ei" class="form-label">Valor total que ejecuta
                       EI</label>
@@ -469,23 +427,24 @@
                       <input id="total_value_executes_ei" name="total_value_executes_ei"
                         type="number" class="form-control" placeholder="0.00" min="0"
                         [(ngModel)]="estuPreviosData.total_value_executes_ei"
-                        [class.is-invalid]="errorDistribucionFpn" />
+                        [disabled]="bloquearEjecutaEi" [class.is-invalid]="errorEjecucionEi" />
                     </div>
+                    @if (errorEjecucionEi) {
+                    <div class="text-danger small mt-1">
+                      Debe ser {{ ejecutaEiEsperado | currency: 'COP':'symbol':'1.0-0' }}
+                    </div>
+                    }
                   </div>
 
-                  @if (errorDistribucionFpn) {
+                  @if (errorEjecucionFpn || errorEjecucionEi) {
                   <div class="col-12">
                     <div class="text-danger small">
-                      La suma de lo que ejecuta FPN y EI
-                      ({{ sumaEjecucion | currency: 'COP':'symbol':'1.0-0' }})
-                      debe ser igual a los Aportes FPN
-                      ({{ (estuPreviosData.contributions_fpn || 0) | currency:
-                      'COP':'symbol':'1.0-0' }}).
+                      Regla para esta modalidad: {{ textoReglaEjecucion }}
                     </div>
                   </div>
                   }
 
-                  --->
+
 
 
                 </div>
@@ -523,9 +482,20 @@
                     } @else {
                     <i class="bi bi-check2-circle me-1"></i> Guardar
                     }
+                  </button> -->
+
+                  <button mat-flat-button color="primary" type="button"
+                    (click)="guardarEstudiosPrevios()"
+                    [disabled]="isLoading || !fEvaluacion.valid || hayErroresFinancieros">
+                    <mat-icon>save</mat-icon>
+                    @if (isLoading) {
+                    <mat-spinner diameter="18" class="d-inline-block me-2"></mat-spinner>
+                    Guardando...
+                    } @else {
+                    <i class="bi bi-check2-circle me-1"></i> Guardar
+                    }
                   </button>
 
-                  -->
 
                   <button mat-flat-button color="primary" type="button"
                     (click)="guardarEstudiosPrevios()" [disabled]="isLoading || !fEvaluacion.valid">
