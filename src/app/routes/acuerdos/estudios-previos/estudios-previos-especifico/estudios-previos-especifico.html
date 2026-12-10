@@ -476,20 +476,45 @@
             <mat-card-content class="pt-3">
               <form novalidate #fEvaluacion="ngForm" class="programs-form">
 
-                <button mat-flat-button color="primary" type="button" (click)="abrirFuentes()" [disabled]="isSavingEstudio">
+                <button mat-flat-button color="primary" type="button" (click)="abrirFuentes()"
+                  [disabled]="isSavingEstudio">
                   <mat-icon>add</mat-icon>Agregar aportes FPN
                 </button>
                 <div class="app-data-table-wrapper mt-3">
                   <table mat-table [dataSource]="aportesFpn" class="app-data-table">
-                    <ng-container matColumnDef="pid"><th mat-header-cell *matHeaderCellDef>PID</th><td mat-cell *matCellDef="let row">{{ row.pid_name }}</td></ng-container>
-                    <ng-container matColumnDef="pilar"><th mat-header-cell *matHeaderCellDef>PILAR</th><td mat-cell *matCellDef="let row">{{ row.pillar_name }}</td></ng-container>
-                    <ng-container matColumnDef="actividad"><th mat-header-cell *matHeaderCellDef>No. de Actividad</th><td mat-cell *matCellDef="let row">{{ row.activity_code }}</td></ng-container>
-                    <ng-container matColumnDef="nombre"><th mat-header-cell *matHeaderCellDef>Detalle</th><td mat-cell *matCellDef="let row">{{ row.detail }}</td></ng-container>
-                    <ng-container matColumnDef="aporte"><th mat-header-cell *matHeaderCellDef>Aportes FPN</th><td mat-cell *matCellDef="let row">{{ row.complementary_value | currency:'COP':'symbol':'1.0-0' }}</td></ng-container>
-                    <ng-container matColumnDef="acciones"><th mat-header-cell *matHeaderCellDef>Acciones</th><td mat-cell *matCellDef="let row"><button mat-icon-button type="button" aria-label="Quitar aporte FPN" [disabled]="isSavingEstudio" (click)="quitarAporteFpn(row)"><mat-icon>delete</mat-icon></button></td></ng-container>
+                    <ng-container matColumnDef="pid">
+                      <th mat-header-cell *matHeaderCellDef>PID</th>
+                      <td mat-cell *matCellDef="let row">{{ row.pid_name }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="pilar">
+                      <th mat-header-cell *matHeaderCellDef>PILAR</th>
+                      <td mat-cell *matCellDef="let row">{{ row.pillar_name }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="actividad">
+                      <th mat-header-cell *matHeaderCellDef>No. de Actividad</th>
+                      <td mat-cell *matCellDef="let row">{{ row.activity_code }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="nombre">
+                      <th mat-header-cell *matHeaderCellDef>Detalle</th>
+                      <td mat-cell *matCellDef="let row">{{ row.detail }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="aporte">
+                      <th mat-header-cell *matHeaderCellDef>Aportes FPN</th>
+                      <td mat-cell *matCellDef="let row">{{ row.complementary_value |
+                        currency:'COP':'symbol':'1.0-0' }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="acciones">
+                      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+                      <td mat-cell *matCellDef="let row"><button mat-icon-button type="button"
+                          aria-label="Quitar aporte FPN" [disabled]="isSavingEstudio"
+                          (click)="quitarAporteFpn(row)"><mat-icon>delete</mat-icon></button></td>
+                    </ng-container>
                     <tr mat-header-row *matHeaderRowDef="columnasAportes"></tr>
                     <tr mat-row *matRowDef="let row; columns: columnasAportes"></tr>
-                    <tr *matNoDataRow><td [attr.colspan]="columnasAportes.length" class="app-data-table__empty">No se han agregado aportes FPN.</td></tr>
+                    <tr *matNoDataRow>
+                      <td [attr.colspan]="columnasAportes.length" class="app-data-table__empty">No
+                        se han agregado aportes FPN.</td>
+                    </tr>
                   </table>
                 </div>
                 <!-- ==================== SECCIÓN 2: Aportes ==================== -->
@@ -568,6 +593,7 @@
                     (click)="volver()"><mat-icon>cancel</mat-icon>
                     Cancelar
                   </button>
+
                   <!-- GUAEDAD  Validaciones para reglas de negoco cristian, se retiran a espera de reunion
 
                   <button mat-flat-button color="primary" type="button"
@@ -580,7 +606,7 @@
                     } @else {
                     <i class="bi bi-check2-circle me-1"></i> Guardar
                     }
-                  </button> -->
+                  </button>
 
                   <button mat-flat-button color="primary" type="button"
                     (click)="guardarEstudiosPrevios()"
@@ -592,11 +618,12 @@
                     } @else {
                     <i class="bi bi-check2-circle me-1"></i> Guardar
                     }
-                  </button>
+                  </button> -->
 
 
                   <button mat-flat-button color="primary" type="button"
-                    (click)="guardarEstudiosPrevios()" [disabled]="isSavingEstudio || !fEvaluacion.valid">
+                    (click)="guardarEstudiosPrevios()" [disabled]="isSavingEstudio || !fEvaluacion.valid || isLoading || !fEvaluacion.valid || hayErroresFinancieros
+                    ">
                     <mat-icon>save</mat-icon>
                     @if (isSavingEstudio) {
                     <mat-spinner diameter="18" class="d-inline-block me-2"></mat-spinner>
