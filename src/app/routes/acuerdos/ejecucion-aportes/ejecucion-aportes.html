@@ -1,0 +1,23 @@
+<button
+  mat-flat-button
+  color="primary"
+  type="button"
+  [disabled]="disabled || !puedeAbrir"
+  (click)="abrir()"
+>
+  <mat-icon>edit</mat-icon>
+  Agregar / editar ejecución
+</button>
+@if (!fuentes.length) {
+  <p class="mt-3">Agregue aportes FPN para registrar su ejecución.</p>
+}
+@if (error) {
+  <p role="alert" class="alert alert-warning mt-3">
+    {{ error }} Abra el drawer y revise la distribución.
+  </p>
+}
+@if (ejecucion !== undefined) {
+  <div class="mt-3">
+    <app-tabla-ejecucion [fuentes]="fuentes" [entidades]="columnas" [ejecucion]="ejecucion" />
+  </div>
+}

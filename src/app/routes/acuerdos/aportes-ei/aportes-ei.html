@@ -1,0 +1,40 @@
+<button mat-flat-button color="primary" type="button" [disabled]="disabled" (click)="abrir()">
+  <mat-icon>add</mat-icon>
+  Agregar aporte EI
+</button>
+<div class="app-data-table-wrapper mt-3">
+  <table class="table app-data-table">
+    <thead>
+      <tr>
+        <th>NIT</th>
+        <th>Nombre entidad</th>
+        <th>Acrónimo</th>
+        <th>Aportes EI</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (aporte of aportes; track aporte.implementer_id) {
+        <tr>
+          <td>{{ aporte.identification_number }}</td>
+          <td>{{ aporte.name }}</td>
+          <td>{{ aporte.acronym }}</td>
+          <td>{{ aporte.complementary_value | currency: 'COP' : 'symbol' : '1.0-0' }}</td>
+          <td>
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Quitar aporte EI"
+              [disabled]="disabled"
+              (click)="quitar(aporte)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="app-data-table__empty">No se han agregado aportes EI.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

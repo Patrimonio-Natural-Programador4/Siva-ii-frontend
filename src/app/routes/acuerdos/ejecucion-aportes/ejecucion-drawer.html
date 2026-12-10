@@ -1,0 +1,37 @@
+<header class="drawer-header">
+  <h2 class="h5 mb-0">Agregar / editar ejecución</h2>
+  <button mat-icon-button type="button" aria-label="Cerrar ejecución" (click)="cerrar.emit()">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+<div class="drawer-content">
+  <p>
+    Distribuya cada aporte FPN entre FPN y las entidades seleccionadas. La suma de cada fila debe
+    ser igual al aporte original.
+  </p>
+  <section>
+    <h3 class="h6">Ejecución de aportes</h3>
+    <app-tabla-ejecucion
+      [fuentes]="fuentes"
+      [entidades]="columnas"
+      [ejecucion]="borrador"
+      (ejecucionChange)="borrador = $event"
+      [editable]="true"
+    />
+  </section>
+  @if (error) {
+    <div role="alert" class="alert alert-warning mt-3">{{ error }}</div>
+  }
+  <footer class="d-flex justify-content-end gap-2 mt-4">
+    <button mat-stroked-button type="button" (click)="cerrar.emit()">Cancelar</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="!!error"
+      (click)="confirmar()"
+    >
+      Guardar ejecución
+    </button>
+  </footer>
+</div>

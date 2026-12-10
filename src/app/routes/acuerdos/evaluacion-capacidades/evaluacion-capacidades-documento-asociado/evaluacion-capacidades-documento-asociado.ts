@@ -34,7 +34,9 @@ export class EvaluacionCapacidadesDocumentoAsociado implements OnInit {
   guidEvaluacion!: string;
   isSaving = false;
   fileName = '';
-  base64File = '';
+  selectedFile: File | null = null;
+  readonly maxFileSize = 2 * 1024 * 1024 * 1024;
+  readonly allowedExtensions = ['.pdf', '.xlsx', '.jpg', '.png', '.bmp'];
 
   tiposDocumento: any[] = [];
   private _documentoEditar: any = null;
@@ -93,24 +95,37 @@ export class EvaluacionCapacidadesDocumentoAsociado implements OnInit {
     observations: ['', [Validators.required, Validators.maxLength(500)]],
   });
 
-  onFileSelected(event: any): void {
-    const file: File = event.target.files[0];
+  onFileSelected(event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+    this.selectedFile = null;
+    this.fileName = '';
+    const file = input.files?.[0];
     if (file) {
-      if (file.size > 10 * 1024 * 1024) {
-        this.snackBar.open('El archivo no debe pesar más de 10 MB', '', { duration: 3000 });
+      const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+      if (!this.allowedExtensions.includes(extension)) {
+        input.value = '';
+        this.snackBar.open('Solo se permiten archivos PDF, XLSX, JPG, PNG y BMP', '', {
+          duration: 3000,
+        });
+        return;
+      }
+      if (file.size > this.maxFileSize) {
+        input.value = '';
+        this.snackBar.open('El archivo no debe pesar más de 2 GB', '', { duration: 3000 });
         return;
       }
       this.fileName = file.name;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const base64String = reader.result as string;
-        this.base64File = base64String;
-      };
-      reader.readAsDataURL(file);
+      this.selectedFile = file;
     }
   }
 
   guardar(): void {
+    if (this.isSaving) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -119,7 +134,7 @@ export class EvaluacionCapacidadesDocumentoAsociado implements OnInit {
     const idDocumento: number | null = this.documentoEditar?.id ?? null;
 
     // El archivo solo es obligatorio al crear
-    if (!idDocumento && !this.base64File) {
+    if (!idDocumento && !this.selectedFile) {
       this.snackBar.open('Debe seleccionar un archivo', '', { duration: 3000 });
       return;
     }
@@ -127,15 +142,16 @@ export class EvaluacionCapacidadesDocumentoAsociado implements OnInit {
     this.isSaving = true;
     const formValue = this.form.getRawValue(); // incluye el select deshabilitado
 
-    const payload: any = {
-      documents_types_agreements_id: formValue.documents_types_agreements_id,
-      observations: formValue.observations,
-    };
+    const payload = new FormData();
+    payload.append(
+      'documents_types_agreements_id',
+      String(formValue.documents_types_agreements_id)
+    );
+    payload.append('observations', formValue.observations);
 
     // Solo se envía el archivo si el usuario seleccionó uno
-    if (this.base64File) {
-      payload.attachment_name = this.fileName;
-      payload.base64_data = this.base64File;
+    if (this.selectedFile) {
+      payload.append('archivo', this.selectedFile, this.fileName);
     }
 
     const peticion$ = idDocumento
@@ -157,9 +173,14 @@ export class EvaluacionCapacidadesDocumentoAsociado implements OnInit {
           this.snackBar.open(res.mensaje || 'Ocurrió un error al guardar', '', { duration: 3000 });
         }
       },
-      error: () => {
+      error: error => {
         this.isSaving = false;
-        this.snackBar.open('Ocurrió un error en el servidor', '', { duration: 3000 });
+        const detail = error.error?.detail;
+        this.snackBar.open(
+          typeof detail === 'string' ? detail : 'Ocurrió un error al cargar el documento',
+          '',
+          { duration: 5000 }
+        );
       },
     });
   }

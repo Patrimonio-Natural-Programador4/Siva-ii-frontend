@@ -36,6 +36,17 @@ Pruebas de regresion del arranque, aisladas de las pruebas de otros modulos:
 npm test -- --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.bootstrap.spec.json --include=src/app/core/bootstrap/*.spec.ts --include=src/app/core/authentication/login.service.spec.ts --include=src/app/core/authentication/auth-response.spec.ts --include=src/app/core/authentication/auth-session.spec.ts
 ```
 
+## Documentos asociados de evaluacion de capacidades
+
+El detalle permite agregar o reemplazar archivos PDF, XLSX, JPG, PNG y BMP de
+hasta 2 GB cada uno (2 147 483 648 bytes). La carga usa `FormData`, sin conversion
+a Base64. Editar las observaciones sin seleccionar archivo conserva el adjunto.
+El backend valida tambien el tamano y el contenido del archivo.
+
+Desplegar frontend y backend juntos para disponer de las nuevas rutas multipart.
+Nginx admite `2050m` por solicitud para incluir el formulario; cualquier proxy
+externo de la API debe permitir ese tamano y un tiempo suficiente para la carga.
+
 ## Asignacion de usuarios en evaluacion de capacidades
 
 El modal de acciones del flujo de aprobacion muestra una fila por cada elemento de

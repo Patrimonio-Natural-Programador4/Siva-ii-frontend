@@ -234,7 +234,7 @@
               </div>
             </mat-step>
 
-            <mat-step label="Aportes">
+            <mat-step label="Aportes FPN">
               <button mat-flat-button color="primary" type="button" (click)="abrirFuentes()"
                 [disabled]="isLoading || cargandoEstudio || errorCarga">
                 <mat-icon>add</mat-icon>Agregar aportes FPN
@@ -277,6 +277,27 @@
                   </tr>
                 </table>
               </div>
+              <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
+                <button mat-flat-button color="primary" type="button" matStepperNext>Continuar</button>
+              </div>
+            </mat-step>
+
+            <mat-step label="Aportes EI">
+              <app-aportes-ei [aportes]="estuPreviosData.aportes_ei ?? []"
+                (aportesChange)="estuPreviosData.aportes_ei = $event"
+                [disabled]="isLoading || cargandoEstudio || errorCarga" />
+              <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
+                <button mat-flat-button color="primary" type="button" matStepperNext>Continuar</button>
+              </div>
+            </mat-step>
+
+            <mat-step label="Ejecución de aportes">
+              <app-ejecucion-aportes [fuentes]="estuPreviosData.aportes_fpn ?? []"
+                [entidades]="estuPreviosData.aportes_ei ?? []" [ejecucion]="estuPreviosData.ejecucion_aportes"
+                (ejecucionChange)="estuPreviosData.ejecucion_aportes = $event"
+                [disabled]="isLoading || cargandoEstudio || errorCarga" />
               <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
                 <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
                 <button mat-flat-button color="primary" type="button" matStepperNext>Continuar</button>

@@ -17,6 +17,13 @@ export class ImplementersService {
     return this.http.get<ImplementerModel[]>(this.apiUrl);
   }
 
+  buscar(nit: string, nombre: string): Observable<ImplementerModel[]> {
+    const params: Record<string, string> = {};
+    if (nit.trim()) params['nit'] = nit.trim();
+    if (nombre.trim()) params['nombre'] = nombre.trim();
+    return this.http.get<ImplementerModel[]>(`${this.apiUrl}/buscar`, { params });
+  }
+
   getImplementersById(id: number): Observable<ImplementerModel> {
     return this.http.get<ImplementerModel>(`${this.apiUrl}/${id}`);
   }
