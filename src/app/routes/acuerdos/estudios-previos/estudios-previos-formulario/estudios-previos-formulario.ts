@@ -47,6 +47,9 @@ import { MatTableModule } from '@angular/material/table';
 import { takeUntil } from 'rxjs';
 import { Fuentes } from '../../fuentes/fuentes';
 import { AporteFpn } from 'src/app/models/fuentes';
+import { AportesEi } from '../../aportes-ei/aportes-ei';
+import { EjecucionAportes } from '../../ejecucion-aportes/ejecucion-aportes';
+import { errorEjecucion } from 'src/app/models/ejecucion-aportes';
 
 @Component({
   selector: 'app-estudios-previos-formulario',
@@ -65,6 +68,8 @@ import { AporteFpn } from 'src/app/models/fuentes';
     TitleCasePipe,
     NgSelectModule,
     MatTableModule,
+    AportesEi,
+    EjecucionAportes,
   ],
   templateUrl: './estudios-previos-formulario.html',
   styleUrl: './estudios-previos-formulario.scss',
@@ -128,6 +133,7 @@ export class EstudiosPreviosFormulario implements OnInit {
     objetivos: [],
     desembolsos: [],
     aportes_fpn: [],
+    aportes_ei: [],
   });
 
   responseRequest: ResponseRequest = new ResponseRequest({
@@ -154,6 +160,10 @@ export class EstudiosPreviosFormulario implements OnInit {
         next: data => {
           this.estuPreviosData = new PreviousStudiesModel(data);
           this.estuPreviosData.aportes_fpn = data.aportes_fpn ?? [];
+          this.estuPreviosData.aportes_ei = data.aportes_ei ?? [];
+          this.estuPreviosData.ejecucion_aportes = data.ejecucion_aportes?.length
+            ? data.ejecucion_aportes
+            : undefined;
           this.cargandoEstudio = false;
           this.cdr.markForCheck();
         },
@@ -237,6 +247,17 @@ export class EstudiosPreviosFormulario implements OnInit {
       return;
     }
 
+    if (this.estuPreviosData.ejecucion_aportes !== undefined) {
+      const error = errorEjecucion(
+        this.estuPreviosData.aportes_fpn ?? [],
+        this.estuPreviosData.aportes_ei ?? [],
+        this.estuPreviosData.ejecucion_aportes
+      );
+      if (error) {
+        this.snackBar.open(error + ' Revise Ejecución de aportes.', 'Cerrar', { duration: 5000 });
+        return;
+      }
+    }
     this.isLoading = true;
     this.estuPreviosData.enviar_aprobacion = enviarAprobacion;
 

@@ -40,12 +40,12 @@
 
         <div class="col-sm-12 mt-3">
           <div class="file-upload-container p-3 border rounded">
-            <p class="mb-2"><strong>Archivo (Solo PDF, máx. 10MB):</strong></p>
+            <p class="mb-2"><strong>Archivo (PDF, XLSX, JPG, PNG, BMP; máx. 2 GB por archivo):</strong></p>
             <p *ngIf="esEdicion && !fileName" class="mb-2 text-muted">
               Archivo actual: {{ documentoEditar?.attachment_name }}.
               Selecciona uno nuevo solo si quieres reemplazarlo.
             </p>
-            <input type="file" (change)="onFileSelected($event)" accept=".pdf" class="form-control">
+            <input type="file" (change)="onFileSelected($event)" accept=".pdf,.xlsx,.jpg,.png,.bmp" class="form-control" [disabled]="isSaving">
             <div *ngIf="fileName" class="mt-2 text-success">
               <mat-icon inline="true">check_circle</mat-icon> {{ fileName }} seleccionado.
             </div>

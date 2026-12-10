@@ -75,14 +75,22 @@ export class EvaluacionCapacidadesService {
     );
   }
 
-  subirDocumentoAsociado(guid: string, payload: any): Observable<ResponseRequest> {
-    return this.http.post<ResponseRequest>(`${this.apiUrl}/${guid}/documento_asociado`, payload);
+  subirDocumentoAsociado(guid: string, payload: FormData): Observable<ResponseRequest> {
+    return this.http.post<ResponseRequest>(
+      `${this.apiUrl}/${guid}/documento_asociado/archivo`,
+      payload
+    );
   }
 
-  editarDocumentoAsociado(guid: string, id: number, payload: any): Observable<ResponseRequest> {
-    ///{guid}/documentos/{id_documento}
-    console.log('Editar archivvooo ', guid, '  ', id);
-    return this.http.put<ResponseRequest>(`${this.apiUrl}/${guid}/documentos/${id}`, payload);
+  editarDocumentoAsociado(
+    guid: string,
+    id: number,
+    payload: FormData
+  ): Observable<ResponseRequest> {
+    return this.http.put<ResponseRequest>(
+      `${this.apiUrl}/${guid}/documentos/${id}/archivo`,
+      payload
+    );
   }
   obtenerArchivoAsociado(guid: string, attachmentId: number, descargar = false): Observable<Blob> {
     const params = new HttpParams().set('descargar', String(descargar)).set('t', Date.now());

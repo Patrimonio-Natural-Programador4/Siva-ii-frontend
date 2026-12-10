@@ -1,0 +1,66 @@
+<div class="app-data-table-wrapper table-responsive">
+  <table class="table app-data-table">
+    <thead>
+      <tr>
+        <th>PID</th>
+        <th>PILAR</th>
+        <th>No. de Actividad</th>
+        <th>Nombre Actividad / Detalle</th>
+        <th>Aporte FPN</th>
+        @for (entidad of entidades; track entidad.id) {
+          <th>Valor ejecuta {{ entidad.nombre }}</th>
+        }
+        <th>Total ejecución</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (fuente of fuentes; track fuente.adquisition_id) {
+        <tr [class.table-danger]="totalFila(fuente.adquisition_id) !== fuente.complementary_value">
+          <td>{{ fuente.pid_name }}</td>
+          <td>{{ fuente.pillar_name }}</td>
+          <td>{{ fuente.activity_code }}</td>
+          <td>{{ fuente.detail || fuente.activity_description }}</td>
+          <td>{{ fuente.complementary_value | currency: 'COP' : 'symbol' : '1.0-0' }}</td>
+          @for (entidad of entidades; track entidad.id) {
+            <td>
+              @if (editable) {
+                <input
+                  type="number"
+                  class="form-control"
+                  style="min-width: 150px"
+                  min="0"
+                  step="1"
+                  max="9007199254740991"
+                  required
+                  [attr.aria-label]="
+                    'Valor ejecuta ' + entidad.nombre + ', adquisición ' + fuente.adquisition_id
+                  "
+                  [ngModel]="valor(fuente.adquisition_id, entidad.id)"
+                  [ngModelOptions]="{ standalone: true }"
+                  (ngModelChange)="cambiar(fuente.adquisition_id, entidad.id, $event)"
+                />
+              } @else {
+                {{
+                  valor(fuente.adquisition_id, entidad.id) | currency: 'COP' : 'symbol' : '1.0-0'
+                }}
+              }
+            </td>
+          }
+          <td>{{ totalFila(fuente.adquisition_id) | currency: 'COP' : 'symbol' : '1.0-0' }}</td>
+        </tr>
+      } @empty {
+        <tr><td [attr.colspan]="entidades.length + 6">No hay aportes FPN registrados.</td></tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        <th colspan="4">Totales</th>
+        <th>{{ totalAportes | currency: 'COP' : 'symbol' : '1.0-0' }}</th>
+        @for (entidad of entidades; track entidad.id) {
+          <th>{{ totalEntidad(entidad.id) | currency: 'COP' : 'symbol' : '1.0-0' }}</th>
+        }
+        <th>{{ totalEjecucion | currency: 'COP' : 'symbol' : '1.0-0' }}</th>
+      </tr>
+    </tfoot>
+  </table>
+</div>

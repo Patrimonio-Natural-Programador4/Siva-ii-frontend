@@ -507,7 +507,7 @@
             </mat-card-actions>
           </mat-step>
           <mat-step>
-            <ng-template matStepLabel>Aportes</ng-template>
+            <ng-template matStepLabel>Aportes FPN</ng-template>
 
             <!--
             <mat-card-header class="app-data-card__header pb-2">
@@ -591,8 +591,27 @@
               </form>
             </mat-card-content>
 
-            <!-- Botones de AcciOn -->
-
+            <mat-card-actions align="end">
+              <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
+              <button mat-flat-button color="primary" type="button" matStepperNext>Continuar</button>
+            </mat-card-actions>
+          </mat-step>
+          <mat-step label="Aportes EI">
+            <mat-card-content class="pt-3">
+              <app-aportes-ei [aportes]="estuPreviosData.aportes_ei ?? []"
+                (aportesChange)="estuPreviosData.aportes_ei = $event" [disabled]="isSavingEstudio" />
+            </mat-card-content>
+            <mat-card-actions align="end">
+              <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
+              <button mat-flat-button color="primary" type="button" matStepperNext>Continuar</button>
+            </mat-card-actions>
+          </mat-step>
+          <mat-step label="Ejecución de aportes">
+            <mat-card-content class="pt-3">
+              <app-ejecucion-aportes [fuentes]="aportesFpn" [entidades]="estuPreviosData.aportes_ei ?? []"
+                [ejecucion]="estuPreviosData.ejecucion_aportes"
+                (ejecucionChange)="estuPreviosData.ejecucion_aportes = $event" [disabled]="isSavingEstudio" />
+            </mat-card-content>
             <mat-card-actions align="end" class="p-3  border-top mt-3"
               style="border-top: none !important;">
               <div class="step-actions between w-100">

@@ -46,6 +46,9 @@ import { MtxDrawer } from '@ng-matero/extensions/drawer';
 import { takeUntil } from 'rxjs';
 import { Fuentes } from '../../fuentes/fuentes';
 import { AporteFpn } from 'src/app/models/fuentes';
+import { AportesEi } from '../../aportes-ei/aportes-ei';
+import { EjecucionAportes } from '../../ejecucion-aportes/ejecucion-aportes';
+import { errorEjecucion } from 'src/app/models/ejecucion-aportes';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
@@ -64,6 +67,8 @@ import { HttpErrorResponse } from '@angular/common/http';
     MatTooltipModule,
     TitleCasePipe,
     NgSelectModule,
+    AportesEi,
+    EjecucionAportes,
   ],
   templateUrl: './estudios-previos-especifico.html',
   styleUrl: './estudios-previos-especifico.scss',
@@ -453,6 +458,17 @@ export class EstudiosPreviosEspecifico implements OnInit {
 
   guardarEstudiosPrevios(): void {
     if (this.isSavingEstudio) return;
+    if (this.estuPreviosData.ejecucion_aportes !== undefined) {
+      const error = errorEjecucion(
+        this.aportesFpn,
+        this.estuPreviosData.aportes_ei ?? [],
+        this.estuPreviosData.ejecucion_aportes
+      );
+      if (error) {
+        this.snackBar.open(error + ' Revise Ejecución de aportes.', 'Cerrar', { duration: 5000 });
+        return;
+      }
+    }
     /* Validaciones para reglas de negoco cristian, se retiran a espera de reunion
         if (this.errorDistribucionFpn) {
           this.snackBar.open('La suma de lo que ejecuta FPN y EI debe ser igual a los Aportes FPN', '', { duration: 4000 });
@@ -529,6 +545,8 @@ export class EstudiosPreviosEspecifico implements OnInit {
       program_id,
       agreement_type_id: this.estuPreviosData.agreement_type_id,
       modality_id: this.estuPreviosData.modality_id,
+      aportes_ei: this.estuPreviosData.aportes_ei ?? [],
+      ejecucion_aportes: this.estuPreviosData.ejecucion_aportes,
       aportes_fpn: this.aportesFpn.map(
         ({ adquisition_id, pid_id, activity_id, complementary_value }) => ({
           adquisition_id,

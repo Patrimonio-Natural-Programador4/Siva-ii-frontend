@@ -1,0 +1,131 @@
+<header class="aporte-header">
+  <h2 class="h5 mb-0">Agregar aporte EI</h2>
+  <button
+    mat-icon-button
+    type="button"
+    aria-label="Cerrar aportes EI"
+    [disabled]="guardando"
+    (click)="cerrar.emit()"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+<div class="aporte-content">
+  @if (creando) {
+    <h3 class="h6">Crear entidad</h3>
+    <app-implementadora-formulario
+      [implementadora]="nuevaEntidad"
+      [guardando]="guardando"
+      (guardar)="guardarEntidad($event)"
+      (cancelar)="creando = false"
+    />
+  } @else {
+    <form #busqueda="ngForm" (ngSubmit)="buscar(busqueda)" class="row g-3">
+      <div class="col-md-4">
+        <label for="ei-nit" class="form-label">NIT</label>
+        <input
+          id="ei-nit"
+          name="nit"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="19"
+          class="form-control"
+          [(ngModel)]="nit"
+          (ngModelChange)="limpiar()"
+          [disabled]="buscando"
+        />
+      </div>
+      <div class="col-md-8">
+        <label for="ei-nombre" class="form-label">Nombre entidad / acrónimo</label>
+        <input
+          id="ei-nombre"
+          name="nombre"
+          type="text"
+          maxlength="100"
+          class="form-control"
+          [(ngModel)]="nombre"
+          (ngModelChange)="limpiar()"
+          [disabled]="buscando"
+        />
+      </div>
+      <div class="col-12">
+        <button mat-flat-button color="primary" type="submit" [disabled]="buscando">
+          <mat-icon>search</mat-icon>
+          {{ buscando ? 'Buscando...' : 'Buscar' }}
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          class="ms-2"
+          [disabled]="!sinResultados || buscando"
+          (click)="crear()"
+        >
+          <mat-icon>add</mat-icon>
+          Crear entidad
+        </button>
+      </div>
+    </form>
+    @if (sinResultados) {
+      <p class="mt-3" role="status">No se encontró la entidad. Puede crear una nueva entidad.</p>
+    }
+    @if (resultados.length) {
+      <div class="app-data-table-wrapper mt-3">
+        <table class="table app-data-table">
+          <thead>
+            <tr>
+              <th>Seleccionar</th>
+              <th>NIT</th>
+              <th>Nombre entidad</th>
+              <th>Acrónimo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entidad of resultados; track entidad.id) {
+              <tr>
+                <td>
+                  <input
+                    type="radio"
+                    name="entidad-ei"
+                    [checked]="seleccionada?.id === entidad.id"
+                    [attr.aria-label]="'Seleccionar ' + entidad.name"
+                    (change)="seleccionar(entidad)"
+                  />
+                </td>
+                <td>{{ entidad.identification_number }}</td>
+                <td>{{ entidad.name }}</td>
+                <td>{{ entidad.acronym }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <form #aporte="ngForm" (ngSubmit)="agregarAporte(aporte)" class="mt-3">
+      <label for="ei-monto" class="form-label">Aportes EI *</label>
+      <input
+        id="ei-monto"
+        name="monto"
+        type="number"
+        class="form-control"
+        min="1"
+        max="9007199254740991"
+        step="1"
+        required
+        [(ngModel)]="monto"
+        [disabled]="!seleccionada"
+      />
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button mat-stroked-button type="button" (click)="cerrar.emit()">Cancelar</button>
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="!seleccionada || buscando"
+        >
+          Agregar aportes
+        </button>
+      </div>
+    </form>
+  }
+</div>

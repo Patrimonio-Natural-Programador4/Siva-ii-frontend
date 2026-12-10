@@ -1,8 +1,12 @@
 import { ObjetivoEstudio } from './agreements-products';
 import { DesembolsoEstudio } from './desembolsos-estudio';
+import { AporteEi } from './aportes-ei';
 import { AporteFpn } from './fuentes';
+import { EjecucionAporte } from './ejecucion-aportes';
 
 export class PreviousStudiesModel {
+  ejecucion_aportes?: EjecucionAporte[];
+  aportes_ei?: AporteEi[];
   id?: number;
   precedents?: string;
   justification?: string;
