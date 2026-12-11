@@ -224,8 +224,24 @@
 
       <mat-card-actions align="end" class="p-3">
         <button mat-stroked-button type="button" class="me-2" (click)="volver()">Cancelar</button>
+        <button type="button" mat-flat-button color="primary"
+          [disabled]="isLoading" (click)="guardarEvaluacionCapacidades(false)">
+          <span *ngIf="!isLoading">Guardar</span>
+          <span *ngIf="isLoading">
+            <i class="fas fa-spinner fa-spin"></i>
+            Guardando...
+          </span>
+        </button>
+        <button type="button" mat-flat-button color="primary"
+          [disabled]="isLoading" (click)="guardarEvaluacionCapacidades(true)">
+          <span *ngIf="!isLoading">Envíar por aprobación</span>
+          <span *ngIf="isLoading">
+            <i class="fas fa-spinner fa-spin"></i>
+            Guardando...
+          </span>
+        </button>
 
-        <button mat-flat-button color="primary" type="button" class="me-2"
+        <!-- <button mat-flat-button color="primary" type="button" class="me-2"
           (click)="guardarEvaluacionCapacidades(false)" [disabled]="isLoading || !fPrograma.valid">
           @if (isLoading) {
           <mat-spinner diameter="18" />
@@ -243,7 +259,7 @@
           Enviar a aprobación
           }
         </button>
-        }
+        } -->
       </mat-card-actions>
     </mat-card>
   </div>
