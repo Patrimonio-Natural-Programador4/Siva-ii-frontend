@@ -1,12 +1,39 @@
 import { ConfigOption } from '@ngx-formly/core';
 import { TranslateService } from '@ngx-translate/core';
 import { FormlyFieldCombobox } from './formly-templates';
-import { FormlyFieldDate, FormlyFieldWysiwyg } from './formly-types';
-import { FormlyWrapperCard, FormlyWrapperDiv } from './formly-wrappers';
+import {
+  FormlyFieldDate,
+  FormlyFieldStandardInput,
+  FormlyFieldStandardRadio,
+  FormlyFieldStandardSelect,
+  FormlyFieldStandardTextarea,
+  FormlyFieldWysiwyg,
+} from './formly-types';
+import { FormlyWrapperCard, FormlyWrapperDiv, FormlyWrapperStandardField } from './formly-wrappers';
 
 export function formlyConfigFactory(translate: TranslateService): ConfigOption {
   return {
     types: [
+      {
+        name: 'standard-input',
+        component: FormlyFieldStandardInput,
+        wrappers: ['standard-field'],
+      },
+      {
+        name: 'standard-textarea',
+        component: FormlyFieldStandardTextarea,
+        wrappers: ['standard-field'],
+      },
+      {
+        name: 'standard-select',
+        component: FormlyFieldStandardSelect,
+        wrappers: ['standard-field'],
+      },
+      {
+        name: 'standard-radio',
+        component: FormlyFieldStandardRadio,
+        wrappers: ['standard-field'],
+      },
       {
         name: 'combobox',
         component: FormlyFieldCombobox,
@@ -15,13 +42,16 @@ export function formlyConfigFactory(translate: TranslateService): ConfigOption {
       {
         name: 'wysiwyg',
         component: FormlyFieldWysiwyg,
+        wrappers: ['standard-field'],
       },
       {
         name: 'date',
         component: FormlyFieldDate,
+        wrappers: ['standard-field'],
       },
     ],
     wrappers: [
+      { name: 'standard-field', component: FormlyWrapperStandardField },
       { name: 'card', component: FormlyWrapperCard },
       { name: 'div', component: FormlyWrapperDiv },
     ],
