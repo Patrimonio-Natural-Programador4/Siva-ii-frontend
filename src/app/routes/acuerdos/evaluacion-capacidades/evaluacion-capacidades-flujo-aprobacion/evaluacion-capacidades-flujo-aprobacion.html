@@ -175,6 +175,12 @@
                       (click)="editarDocumento(element)">
                       <mat-icon>edit</mat-icon>
                     </button>
+
+
+                    <button mat-icon-button type="button" color="warn" title="Eliminar documento"
+                      aria-label="Eliminar documento" (click)="eliminarDocumento(element)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
                   </td>
                 </ng-container>
 
@@ -216,6 +222,46 @@
             <ng-template #noDocumentos>
               <div class="empty-step" *ngIf="isLoadingDocumentos">Cargando documentos...</div>
               <div class="empty-step" *ngIf="!isLoadingDocumentos">No hay documentos asociados.
+              </div>
+            </ng-template>
+
+            <ng-template #confirmarEliminarDocumento let-data>
+              <div class="confirm-delete">
+                <div class="confirm-delete__icon">
+                  <mat-icon>delete_forever</mat-icon>
+                </div>
+
+                <h2 mat-dialog-title class="confirm-delete__title">¿Eliminar documento?</h2>
+
+                <mat-dialog-content class="confirm-delete__content">
+                  <p class="confirm-delete__text">Vas a eliminar un documento de la
+                    evaluación de capacidades: <strong>{{ evaluacion.name }}</strong>:</p>
+
+                  <div class="confirm-delete__file">
+                    <mat-icon class="confirm-delete__file-icon">description</mat-icon>
+                    <div class="confirm-delete__file-info">
+                      <span class="confirm-delete__file-type">{{ data.document_type_description ||
+                        'Documento' }}</span>
+                      <span class="confirm-delete__file-name" *ngIf="data.attachment_name">{{
+                        data.attachment_name }}</span>
+                    </div>
+                  </div>
+
+                  <p class="confirm-delete__warning">
+                    <mat-icon>info</mat-icon>
+                    Esta acción no se puede deshacer.
+                  </p>
+                </mat-dialog-content>
+
+                <mat-dialog-actions class="confirm-delete__actions">
+                  <button mat-stroked-button [mat-dialog-close]="false" cdkFocusInitial>
+                    Cancelar
+                  </button>
+                  <button mat-flat-button class="btn-danger" [mat-dialog-close]="true">
+                    <mat-icon>delete</mat-icon>
+                    Eliminar
+                  </button>
+                </mat-dialog-actions>
               </div>
             </ng-template>
 

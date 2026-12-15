@@ -2,13 +2,19 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MtxDrawer } from '@ng-matero/extensions/drawer';
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { AsignarResponsable, AsignarResponsableDialogResult, PageHeader } from '@shared';
 import {
   AccionAprobacion,
@@ -30,8 +36,8 @@ import { DocumentoAsociadoEvaluacionCapacidades } from 'src/app/models/documento
 import { EvaluacionCapacidadesDocumentoAsociado } from 'src/app/routes/acuerdos/evaluacion-capacidades/evaluacion-capacidades-documento-asociado/evaluacion-capacidades-documento-asociado';
 import { CheckDocumentsService } from 'src/app/services/evaluacion-capacidades/check-documents/check-documents.service';
 import { CheckDocumentsResponseModel } from 'src/app/models/checklist-evaluacion-capacidades';
-
 import { EstadoDocumentosAsociados } from 'src/app/routes/acuerdos/evaluacion-capacidades/estado-documentos-asociados/estado-documentos-asociados/estado-documentos-asociados';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-evaluacion-capacidades-flujo-aprobacion',
@@ -48,6 +54,7 @@ import { EstadoDocumentosAsociados } from 'src/app/routes/acuerdos/evaluacion-ca
     FormsModule,
     MatFormFieldModule,
     MatInputModule,
+    MatDialogModule,
   ],
   templateUrl: './evaluacion-capacidades-flujo-aprobacion.html',
   styleUrl: './evaluacion-capacidades-flujo-aprobacion.scss',
@@ -90,6 +97,9 @@ export class EvaluacionCapacidadesFlujoAprobacion implements OnInit {
   isLoadingDocumentos = false;
 
   displayedColumnsDocumentos = ['tipo_documento', 'nombre_archivo', 'observaciones', 'acciones'];
+
+  @ViewChild('confirmarEliminarDocumento')
+  confirmarEliminarDocumentoTpl!: TemplateRef<any>;
 
   userId: string | undefined | null;
   private route = inject(ActivatedRoute);
@@ -468,5 +478,33 @@ export class EvaluacionCapacidadesFlujoAprobacion implements OnInit {
     drawerRef.instance.documentoAgregado$.subscribe(() => {
       this.getDocumentosAsociados();
     });
+  }
+
+  eliminarDocumento(documento: DocumentoAsociadoEvaluacionCapacidades): void {
+    if (!documento.id) return;
+
+    this.dialog
+      .open(this.confirmarEliminarDocumentoTpl, { data: documento, width: '420px' })
+      .afterClosed()
+      .subscribe((confirmado: boolean) => {
+        if (!confirmado) return;
+
+        this.service.eliminarDocumentoAsociado(documento.id!).subscribe({
+          next: (response: ResponseRequest) => {
+            if (response.solicitud_exitosa) {
+              this.snackBar.open('Documento eliminado correctamente', '', {
+                duration: 3000,
+                panelClass: ['snack-centrado'],
+              });
+              this.getDocumentosAsociados();
+            } else {
+              this.snackBar.open(response.mensaje || 'No se pudo eliminar el documento', '', {
+                duration: 3000,
+              });
+            }
+          },
+          error: () => this.snackBar.open('Error al eliminar el documento', '', { duration: 3000 }),
+        });
+      });
   }
 }
