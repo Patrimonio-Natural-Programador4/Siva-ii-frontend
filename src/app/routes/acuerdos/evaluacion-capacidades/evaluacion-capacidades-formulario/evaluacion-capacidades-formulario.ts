@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -27,7 +27,7 @@ import { ModalidadModel } from 'src/app/models/modalidades';
 import { ModalitiesService } from 'src/app/services/modalidades.service';
 import { LogLevel } from '@azure/msal-browser';
 import { HttpErrorResponse } from '@angular/common/http';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '@core';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { Usuarios } from 'src/app/models/usuarios';
@@ -35,7 +35,8 @@ import { PilarModel } from 'src/app/models/pilares';
 import { PilaresService } from 'src/app/services/pilares/pilares.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MatStepperModule } from '@angular/material/stepper';
-import { map, of, switchMap } from 'rxjs';
+import { catchError, map, of, Subject, switchMap } from 'rxjs';
+import { UsuarioAsignableAprobacion } from 'src/app/models/asignacion-responsable-aprobacion';
 import { I } from '@angular/cdk/keycodes';
 
 @Component({
@@ -70,6 +71,8 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cambiosFlujo = new Subject<{ programId: number; pillarId: number } | null>();
 
   private readonly auth = inject(AuthService);
   user = toSignal(this.auth.user());
@@ -87,6 +90,10 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
   programsByMtf: Programs[] = [];
   tipoImplementadora: string | null = null;
   pilares: PilarModel[] = [];
+  revisores: UsuarioAsignableAprobacion[] = [];
+  asignaRevisor = false;
+  consultandoFlujo = false;
+  errorFlujo = false;
   code = 'Evaluación-capacidad';
   max_number = 1;
   evaCapacidadesData: EvaluacionCapacidadesModel = new EvaluacionCapacidadesModel({
@@ -121,6 +128,33 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
   });
 
   ngOnInit(): void {
+    this.cambiosFlujo
+      .pipe(
+        switchMap(datos => {
+          if (!datos) return of(null);
+          return this.EvaluacionCapacidadesService.getRevisoresInicio(
+            datos.programId,
+            datos.pillarId
+          ).pipe(
+            catchError((error: HttpErrorResponse) => {
+              this.errorFlujo = true;
+              this.snackBar.open(
+                error.error?.detail ?? 'Error al consultar el flujo de aprobación',
+                '',
+                { duration: 6000 }
+              );
+              return of(null);
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(flujo => {
+        this.consultandoFlujo = false;
+        this.asignaRevisor = flujo?.asigna_revisor ?? false;
+        this.revisores = flujo?.usuarios ?? [];
+        this.cdr.detectChanges();
+      });
     const x = this.getUserByEmail();
 
     this.guidEvaCapacidades = this.activatedRoute.snapshot.params['guid'] ?? null;
@@ -139,6 +173,7 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
         next: data => {
           this.evaCapacidadesData = new EvaluacionCapacidadesModel(data);
           this.onImplementerChange(this.evaCapacidadesData.implementer_id ?? null);
+          this.onFlujoChange();
           this.cdr.detectChanges();
         },
         error: () => {
@@ -157,6 +192,10 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
 
   guardarEvaluacionCapacidades(enviarAprobacion = false): void {
     if (this.isLoading) return;
+    if (enviarAprobacion && (this.consultandoFlujo || this.errorFlujo)) {
+      this.snackBar.open('No fue posible verificar el flujo de aprobación', '', { duration: 6000 });
+      return;
+    }
     this.isLoading = true;
 
     const codigo$ = this.guidEvaCapacidades
@@ -181,6 +220,7 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
             ...this.evaCapacidadesData,
             code,
             enviar_aprobacion: enviarAprobacion,
+            reviewer_user_id: enviarAprobacion ? this.evaCapacidadesData.reviewer_user_id : null,
           };
 
           if (!payload.policy_approval_date) payload.policy_approval_date = null;
@@ -336,5 +376,16 @@ export class EvaluacionCapacidadesFormulario implements OnInit {
   onImplementerChange(implementerId: number | null): void {
     const implementadora = this.implementers.find(i => i.id === Number(implementerId));
     this.tipoImplementadora = implementadora?.implementer_type_name ?? null;
+  }
+
+  onFlujoChange(): void {
+    this.evaCapacidadesData.reviewer_user_id = null;
+    this.asignaRevisor = false;
+    this.revisores = [];
+    this.errorFlujo = false;
+    const programId = Number(this.evaCapacidadesData.program_id);
+    const pillarId = Number(this.evaCapacidadesData.pillar_id);
+    this.consultandoFlujo = !!programId && !!pillarId;
+    this.cambiosFlujo.next(this.consultandoFlujo ? { programId, pillarId } : null);
   }
 }
