@@ -92,6 +92,7 @@ export class EvaluacionCapacidadesService {
       payload
     );
   }
+
   obtenerArchivoAsociado(guid: string, attachmentId: number, descargar = false): Observable<Blob> {
     const params = new HttpParams().set('descargar', String(descargar)).set('t', Date.now());
     return this.http.get(`${this.apiUrl}/${guid}/archivo/${attachmentId}`, {
@@ -162,5 +163,9 @@ export class EvaluacionCapacidadesService {
       `${this.apiUrl}/evaluaciones-de-capacidades/${guid}/documentos/${idDocumento}`,
       payload
     );
+  }
+
+  eliminarDocumentoAsociado(idDocumento: number): Observable<ResponseRequest> {
+    return this.http.delete<ResponseRequest>(`${this.apiUrl}/documentos_asociados/${idDocumento}`);
   }
 }

@@ -154,6 +154,7 @@ export interface AcquisitionsListSP {
   page_value_con?: number | null;
   page_total_final_value?: number | null;
   page_total_final_value_con?: number | null;
+  rubros_arbol?: RubroArbol[] | null;
 }
 
 export interface FiltrosAdquisicionSP {
@@ -165,4 +166,15 @@ export interface FiltrosAdquisicionSP {
   v_process?: string[];
   v_rubros?: string[];
   v_rubros_cortos?: string[];
+}
+
+export interface RubroCorto {
+  year: string;
+  corto: string;
+  valor: string;
+}
+
+export interface RubroArbol {
+  largo: string;
+  cortos: RubroCorto[];
 }

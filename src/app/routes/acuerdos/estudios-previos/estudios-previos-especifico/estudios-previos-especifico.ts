@@ -219,6 +219,7 @@ export class EstudiosPreviosEspecifico implements OnInit {
           this.estuPreviosData = new PreviousStudiesModel(data);
           this.aportesFpn = data.aportes_fpn ?? [];
           console.log('data_estudios_previos', this.estuPreviosData);
+          this.sincronizar();
         },
         error: () => {
           this.snackBar.open('Error al cargar el estudios previos', '', {
@@ -312,16 +313,6 @@ export class EstudiosPreviosEspecifico implements OnInit {
   private ejecutarAccion(tipoAccion: string): void {
     this.isLoading = true;
     console.log('ejecutar', this.urlActual);
-    // const payload = {
-    //   id_solicitud_aprobacion: this.accionesAprobacion.id_solicitud_aprobacion,
-    //   comentarios: this.accionesAprobacion.comentarios,
-    //   tipo_accion: tipoAccion,
-    //   tipo_solicitud: 'APP_EC',
-    //   orden_actual: this.accionesAprobacion.orden_actual,
-    //   id_usuario_ajuste: this.accionesAprobacion.id_usuario_ajuste ?? null,
-    //   id_rol_aprobacion_ajuste: this.accionesAprobacion.id_rol_aprobacion_ajuste ?? null,
-    // };
-
     this.accionesAprobacion.tipo_accion = tipoAccion;
     this.accionesAprobacion.tipo_solicitud = this.tipoSolicitudAprobacion;
     this.accionesAprobacion.evaluacion_capacidades = this.evaluacion;
@@ -444,18 +435,6 @@ export class EstudiosPreviosEspecifico implements OnInit {
     });
   }
 
-  listarTiposAcuerdos() {
-    this.ModalitiesService.getModalities().subscribe({
-      next: r => {
-        this.modalities = r;
-        console.log('Modalidades ', r);
-      },
-      error: e => {
-        console.error(e);
-      },
-    });
-  }
-
   guardarEstudiosPrevios(): void {
     if (this.isSavingEstudio) return;
     if (this.estuPreviosData.ejecucion_aportes !== undefined) {
@@ -469,22 +448,6 @@ export class EstudiosPreviosEspecifico implements OnInit {
         return;
       }
     }
-    /* Validaciones para reglas de negoco cristian, se retiran a espera de reunion
-        if (this.errorDistribucionFpn) {
-          this.snackBar.open('La suma de lo que ejecuta FPN y EI debe ser igual a los Aportes FPN', '', { duration: 4000 });
-          return;
-        }
-    
-        if (this.errorDistribucionTotal) {
-          this.snackBar.open('La suma de Aportes EI y Aportes FPN debe ser igual al Valor total', '', { duration: 4000 });
-          return;
-        }
-    
-        if (this.errorFpnSubacuerdo) {
-          this.snackBar.open('Para la modalidad Subacuerdo, Aportes FPN debe ser 0', '', { duration: 4000 });
-          return;
-        }
-          */
 
     console.log(`Evaluacion :: ${JSON.stringify(this.evaluacion)}`);
 
@@ -516,13 +479,7 @@ export class EstudiosPreviosEspecifico implements OnInit {
       programa,
       start_date,
     } = this.evaluacion;
-    /*
-    console.log(id);
-    console.log(name);
-    console.log(person);
-    console.log('imlemeter_id', this.estuPreviosData.implementer_id);
-    console.log('person_id', this.estuPreviosData.persons_id);
-    */
+
     // Data que envia   desde el formulario el usuario
 
     const estudios_previos_data: PreviousStudiesModel = {
@@ -556,8 +513,6 @@ export class EstudiosPreviosEspecifico implements OnInit {
         })
       ),
     };
-
-    console.log('prueba union', estudios_previos_data);
 
     this.isSavingEstudio = true;
     const request$ = this.EstudiosPreviosService.saveEstPrevios(estudios_previos_data); // Data que envia   desde el formulario el usuario
@@ -598,7 +553,6 @@ export class EstudiosPreviosEspecifico implements OnInit {
         this.cdr.markForCheck();
       },
     });
-    console.log(this.estuPreviosData);
   }
 
   volver_form(): void {
@@ -621,38 +575,152 @@ export class EstudiosPreviosEspecifico implements OnInit {
   get esAcuerdoMarco(): boolean {
     return this.estuPreviosData?.agreement_type_id == 2;
   }
-  /* Validaciones para reglas de negoco cristian, se retiran a espera de reunion
-    get sumaEjecucion(): number {
-      const fpn = Number(this.estuPreviosData.total_value_executes_fpn) || 0;
-      const ei = Number(this.estuPreviosData.total_value_executes_ei) || 0;
-      return fpn + ei;
+
+  // cualquier valor del formulario a numeto
+  private num(v: unknown): number {
+    return Number(v) || 0;
+  }
+  // comparar montos
+  private iguales(a: number, b: number): boolean {
+    return Math.round(a * 100) === Math.round(b * 100);
+  }
+
+  // id modalidad seleccionada: 1 = Subacuerdo, 2 = Convenio, 3 = Coejecución.
+  get modalidad(): number {
+    return this.num(this.estuPreviosData.modality_id);
+  }
+
+  // aportes FPN como número - contributions_fpn (no confundir con la lista aportesFpn de developp)
+  get valorAportesFpn(): number {
+    return this.num(this.estuPreviosData.contributions_fpn);
+  }
+
+  //Aportes EI - contributions_ei
+  get aportesEi(): number {
+    return this.num(this.estuPreviosData.contributions_ei);
+  }
+
+  // valor total que ejecuta FPN - total_value_executes_fpn
+  get ejecutaFpn(): number {
+    return this.num(this.estuPreviosData.total_value_executes_fpn);
+  }
+
+  // valor total que ejecuta EI- total_value_executes_ei
+  get ejecutaEi(): number {
+    return this.num(this.estuPreviosData.total_value_executes_ei);
+  }
+
+  // valor total del estudio previo -total_value
+  get valorTotal(): number {
+    return this.num(this.estuPreviosData.total_value);
+  }
+
+  // suma aportes
+  get sumaAportes(): number {
+    return this.valorAportesFpn + this.aportesEi;
+  }
+
+  // reglas validacionnnn
+
+  // Regla pra todas las modalidades:
+
+  get errorDistribucionTotal(): boolean {
+    return !this.iguales(this.valorTotal, this.sumaAportes);
+  }
+
+  // valor total que ejecuta FPN según la modalidad.
+  get ejecutaFpnEsperado(): number | null {
+    switch (this.modalidad) {
+      case 1:
+        return this.ejecutaEi - this.valorAportesFpn; // Subacuerdo (= 0)
+      case 2:
+        return this.valorAportesFpn; // Convenio
+      case 3:
+        return this.valorAportesFpn - this.ejecutaEi; // Coejecución
+      default:
+        return null;
     }
-  
-    get errorDistribucionFpn(): boolean {
-      const aportesFpn = Number(this.estuPreviosData.contributions_fpn) || 0;
-      // se compara en centavos para evitar errores de decimales (0.1 + 0.2)
-      return Math.round(this.sumaEjecucion * 100) !== Math.round(aportesFpn * 100);
+  }
+
+  //  valor total que ejecuta EI según la modalidad.
+  get ejecutaEiEsperado(): number | null {
+    switch (this.modalidad) {
+      case 1:
+        return this.valorAportesFpn; // Subacuerdo
+      case 2:
+        return this.ejecutaFpn - this.valorAportesFpn; // Convenio
+      default:
+        return null;
     }
-  
-    get sumaAportes(): number {
-      const ei = Number(this.estuPreviosData.contributions_ei) || 0;
-      const fpn = Number(this.estuPreviosData.contributions_fpn) || 0;
-      return ei + fpn;
+  }
+
+  //si valor total que ejecuta FPN no coincide con el valor esperado...pone campo en rijo
+  get errorEjecucionFpn(): boolean {
+    const esperado = this.ejecutaFpnEsperado;
+    return esperado !== null && !this.iguales(this.ejecutaFpn, esperado);
+  }
+
+  // si Valor total que ejecuta EI no coincide con el valor esperado...Pone el campo en rijo
+  get errorEjecucionEi(): boolean {
+    const esperado = this.ejecutaEiEsperado;
+    return esperado !== null && !this.iguales(this.ejecutaEi, esperado);
+  }
+
+  // si hay al menos un error...deshabilita el botón Guardar
+  get hayErroresFinancieros(): boolean {
+    return this.errorDistribucionTotal || this.errorEjecucionFpn || this.errorEjecucionEi;
+  }
+
+  // textos rglas
+  get textoReglaEjecucion(): string {
+    switch (this.modalidad) {
+      case 1:
+        return 'Ejecutado EI = Aportes FPN y Ejecutado FPN = Ejecutado EI − Aportes FPN (= 0)';
+      case 2:
+        return 'Ejecutado FPN = Aportes FPN y Ejecutado EI = Ejecutado FPN − Aportes FPN';
+      case 3:
+        return 'Ejecutado FPN = Aportes FPN − Ejecutado EI';
+      default:
+        return '';
     }
-  
-    get esSubacuerdo(): boolean {
-      return Number(this.estuPreviosData.modality_id) === 1;
+  }
+
+  // bloquro campos subacuerdo y convenio
+  get bloquearEjecutaFpn(): boolean {
+    return this.modalidad === 1 || this.modalidad === 2;
+  }
+
+  get bloquearEjecutaEi(): boolean {
+    return this.modalidad === 1 || this.modalidad === 2;
+  }
+
+  //  llena  campos de ejecución según la modalidad
+  sincronizar(): void {
+    const d = this.estuPreviosData;
+    switch (this.modalidad) {
+      case 1: // Subacuerdo
+        d.total_value_executes_ei = this.valorAportesFpn;
+        d.total_value_executes_fpn = 0;
+        break;
+      case 2: // Convenio
+        d.total_value_executes_fpn = this.valorAportesFpn;
+        d.total_value_executes_ei = 0;
+        break;
     }
-  
-    get errorFpnSubacuerdo(): boolean {
-      return this.esSubacuerdo && (Number(this.estuPreviosData.contributions_fpn) || 0) !== 0;
-    }
-  
-    get errorDistribucionTotal(): boolean {
-      const total = Number(this.estuPreviosData.total_value) || 0;
-      return Math.round(this.sumaAportes * 100) !== Math.round(total * 100);
-    }
-  */
+  }
+
+  // guarda el nuevo valor y recalcula los campos automáticos
+  onAportesFpnChange(valor: number): void {
+    this.estuPreviosData.contributions_fpn = valor;
+    this.sincronizar();
+  }
+
+  // guarda la nueva modalidad y recalcula los campos automáticos.
+  onModalidadChange(valor: number | null): void {
+    this.estuPreviosData.modality_id = valor;
+    this.sincronizar();
+  }
+
   get colClass(): string {
     const w = this.esAcuerdoMarco ? 'col-md-3' : 'col-md-4';
     return w;
