@@ -31,6 +31,7 @@ export class EvaluacionCapacidadesModel {
   url_sharepoint_ec?: string | null;
   enviar_aprobacion?: boolean;
   pillar_id?: number;
+  pillar?: string | null;
   reviewer_user_id?: number | null;
   pilar?: string;
   is_deleted?: boolean | null;

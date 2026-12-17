@@ -244,22 +244,27 @@
                   <ng-container matColumnDef="pid">
                     <th mat-header-cell *matHeaderCellDef>PID</th>
                     <td mat-cell *matCellDef="let row">{{ row.pid_name }}</td>
+                    <td mat-footer-cell *matFooterCellDef></td>
                   </ng-container>
                   <ng-container matColumnDef="pilar">
                     <th mat-header-cell *matHeaderCellDef>PILAR</th>
                     <td mat-cell *matCellDef="let row">{{ row.pillar_name }}</td>
+                    <td mat-footer-cell *matFooterCellDef></td>
                   </ng-container>
                   <ng-container matColumnDef="actividad">
                     <th mat-header-cell *matHeaderCellDef>No. de Actividad</th>
                     <td mat-cell *matCellDef="let row">{{ row.activity_code }}</td>
+                    <td mat-footer-cell *matFooterCellDef></td>
                   </ng-container>
                   <ng-container matColumnDef="nombre">
                     <th mat-header-cell *matHeaderCellDef>Detalle</th>
                     <td mat-cell *matCellDef="let row">{{ row.detail }}</td>
+                    <td mat-footer-cell *matFooterCellDef><strong>Total aportes FPN</strong></td>
                   </ng-container>
                   <ng-container matColumnDef="aporte">
                     <th mat-header-cell *matHeaderCellDef>Aportes FPN</th>
                     <td mat-cell *matCellDef="let row">{{ row.complementary_value | currency:'COP':'symbol':'1.0-0' }}</td>
+                    <td mat-footer-cell *matFooterCellDef><strong>{{ totalAportesFpn | currency:'COP':'symbol':'1.0-0' }}</strong></td>
                   </ng-container>
                   <ng-container matColumnDef="acciones">
                     <th mat-header-cell *matHeaderCellDef>Acciones</th>
@@ -269,9 +274,11 @@
                         <mat-icon>delete</mat-icon>
                       </button>
                     </td>
+                    <td mat-footer-cell *matFooterCellDef></td>
                   </ng-container>
                   <tr mat-header-row *matHeaderRowDef="columnasAportes"></tr>
                   <tr mat-row *matRowDef="let row; columns: columnasAportes"></tr>
+                  <tr mat-footer-row *matFooterRowDef="columnasAportes"></tr>
                   <tr *matNoDataRow>
                     <td [attr.colspan]="columnasAportes.length" class="app-data-table__empty">No se han agregado aportes FPN.</td>
                   </tr>
@@ -418,359 +425,16 @@
 
             </mat-step>
             <mat-step label="Objetivos, Actividades y Productos">
-              <div class="d-flex justify-content-end mb-3">
-                <button mat-flat-button color="primary" class="mt-4" type="button"
-                  (click)="agregarObjetivo()">
-                  <mat-icon>add</mat-icon>
-                  Agregar objetivo
-                </button>
-              </div>
-              <!-- <p class="text-muted">
-                Agregue actividades a cada objetivo y productos a cada actividad. Los cambios se
-                guardarán junto con el estudio previo.
-              </p> -->
-              @if (cargandoEstudio) {
-              <p role="status">Cargando objetivos, actividades y productos...</p>
-              } @else if (errorCarga) {
-              <div class="alert alert-danger" role="alert">
-                No se pudo cargar el estudio previo. Recargue la página antes de continuar.
-              </div>
-              } @else {
-              <div class="table-responsive products-panel mb-3">
-                <table class="table align-middle products-tree">
-                  <caption class="visually-hidden">
-                    Objetivos, actividades y productos del estudio previo
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Código</th>
-                      <th scope="col" colspan="3">Descripción</th>
-                      <th scope="col">Tipo</th>
-                      <th scope="col">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (objetivo of estuPreviosData.objetivos ?? []; track objetivo) {
-                    <tr class="products-tree__objective">
-                      <td>{{ objetivo.code }}</td>
-                      <td colspan="3" class="text-break">{{ objetivo.product }}</td>
-                      <td>
-                        <span class="products-tree__type products-tree__type--objective"
-                          title="Objetivo">
-                          OBJ
-                        </span>
-                      </td>
-                      <td>
-                        <button mat-icon-button color="primary" type="button"
-                          [attr.aria-label]="'Agregar actividad al objetivo ' + objetivo.code"
-                          title="Agregar actividad" (click)="agregarActividad(objetivo)"
-                          [disabled]="isLoading">
-                          <mat-icon>add_circle</mat-icon>
-                        </button>
-                        <button mat-icon-button color="primary" type="button"
-                          [attr.aria-label]="'Editar objetivo ' + objetivo.code"
-                          title="Editar objetivo" (click)="editarObjetivo(objetivo)"
-                          [disabled]="isLoading || cargandoEstudio || errorCarga">
-                          <mat-icon>edit</mat-icon>
-                        </button>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colspan="7" class="products-tree__branch">
-                        <details>
-                          <summary>Ver actividades ({{ objetivo.actividades.length }})</summary>
-                          <div class="table-responsive">
-                            <table class="table align-middle mb-0 products-tree__activities">
-                              <thead>
-                                <tr>
-                                  <th scope="col">Código</th>
-                                  <th scope="col" colspan="4">Actividad</th>
-                                  <th scope="col">Tipo</th>
-                                  <th scope="col">Acciones</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                @for (actividad of objetivo.actividades; track actividad) {
-                                <tr class="products-tree__activity">
-                                  <td>{{ actividad.code }}</td>
-                                  <td colspan="4" class="text-break">
-                                    {{ actividad.product }}
-                                  </td>
-                                  <td>
-                                    <span class="products-tree__type products-tree__type--activity"
-                                      title="Actividad">
-                                      ACT
-                                    </span>
-                                  </td>
-                                  <td>
-                                    <button mat-icon-button color="primary" type="button"
-                                      [attr.aria-label]="
-                                              'Agregar producto a la actividad ' + actividad.code
-                                            " title="Agregar producto"
-                                      (click)="agregarProducto(actividad)" [disabled]="isLoading">
-                                      <mat-icon>add_circle</mat-icon>
-                                    </button>
-                                    <button mat-icon-button color="primary" type="button"
-                                      [attr.aria-label]="'Editar actividad ' + actividad.code"
-                                      title="Editar actividad"
-                                      (click)="editarActividad(objetivo, actividad)"
-                                      [disabled]="isLoading || cargandoEstudio || errorCarga">
-                                      <mat-icon>edit</mat-icon>
-                                    </button>
-                                  </td>
-                                </tr>
-                                <tr>
-                                  <td colspan="7" class="products-tree__branch">
-                                    <details>
-                                      <summary>
-                                        Ver productos ({{ actividad.productos.length }})
-                                      </summary>
-                                      <div class="table-responsive">
-                                        <table
-                                          class="table align-middle mb-0 products-tree__products">
-                                          <thead>
-                                            <tr>
-                                              <th scope="col">Código</th>
-                                              <th scope="col">Producto</th>
-                                              <th scope="col">Unidad de medida</th>
-                                              <th scope="col" class="text-end">Cantidad</th>
-                                              <th scope="col">Observaciones</th>
-                                              <th scope="col">Tipo</th>
-                                            </tr>
-                                          </thead>
-                                          <tbody>
-                                            @for (
-                                            producto of actividad.productos;
-                                            track producto
-                                            ) {
-                                            <tr class="products-tree__product">
-                                              <td>{{ producto.code }}</td>
-                                              <td class="text-break">
-                                                {{ producto.product }}
-                                              </td>
-                                              <td>{{ producto.unit_measure }}</td>
-                                              <td class="text-end">
-                                                {{ producto.quantity }}
-                                              </td>
-                                              <td class="text-break">
-                                                {{ producto.observations }}
-                                              </td>
-                                              <td>
-                                                <span
-                                                  class="products-tree__type products-tree__type--product"
-                                                  title="Producto">
-                                                  PRO
-                                                </span>
-                                              </td>
-                                              <td>
-                                                <button mat-icon-button color="primary"
-                                                  type="button" [attr.aria-label]="
-                                                            'Editar producto ' + producto.code
-                                                          " title="Editar producto" (click)="
-                                                            editarProducto(actividad, producto)
-                                                          " [disabled]="
-                                                            isLoading ||
-                                                            cargandoEstudio ||
-                                                            errorCarga
-                                                          ">
-                                                  <mat-icon>edit</mat-icon>
-                                                </button>
-                                              </td>
-                                            </tr>
-                                            } @empty {
-                                            <tr>
-                                              <td colspan="7" class="text-muted">
-                                                No hay productos registrados.
-                                              </td>
-                                            </tr>
-                                            }
-                                          </tbody>
-                                        </table>
-                                      </div>
-                                    </details>
-                                  </td>
-                                </tr>
-                                } @empty {
-                                <tr>
-                                  <td colspan="7" class="text-muted">
-                                    No hay actividades registradas.
-                                  </td>
-                                </tr>
-                                }
-                              </tbody>
-                            </table>
-                          </div>
-                        </details>
-                      </td>
-                    </tr>
-                    } @empty {
-                    <tr>
-                      <td colspan="7" class="text-center text-muted">
-                        No hay objetivos registrados.
-                      </td>
-                    </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-              }
+              <app-seccion-detalle-estudio [controlador]="this" seccion="objetivos"
+                [isLoading]="isLoading" [cargandoEstudio]="cargandoEstudio" [errorCarga]="errorCarga" />
               <div class="d-flex flex-wrap justify-content-end gap-2">
                 <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
-                <button mat-flat-button color="primary" type="button" matStepperNext>
-                  Continuar
-                </button>
+                <button mat-flat-button color="primary" type="button" matStepperNext>Continuar</button>
               </div>
             </mat-step>
             <mat-step label="Desembolsos">
-              <div class="d-flex justify-content-end mb-3">
-                <button mat-flat-button color="primary" class="mt-4" type="button"
-                  (click)="agregarDesembolso()">
-                  <mat-icon>add</mat-icon>
-                  Agregar desembolso
-                </button>
-              </div>
-              @if (cargandoEstadosDesembolso) {
-              <p role="status">Cargando estados de desembolso...</p>
-              }
-              @if (errorEstadosDesembolso) {
-              <div class="alert alert-danger" role="alert">
-                No se pudieron obtener los estados de desembolso.
-                <button mat-button type="button" (click)="listarEstadosDesembolso()">
-                  Reintentar
-                </button>
-              </div>
-              }
-              <div class="table-responsive disbursements-panel mb-3">
-                <table class="table align-middle disbursements-tree">
-                  <caption class="visually-hidden">Desembolsos del estudio previo</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Número</th>
-                      <th scope="col">Fecha programada</th>
-                      <th scope="col" class="text-end">Valor</th>
-                      <th scope="col" class="text-center">Productos</th>
-                      <!-- <th scope="col">Estado</th> -->
-                      <!-- <th scope="col">Fecha de solicitud</th> -->
-                      <!-- <th scope="col">Fecha de validación</th> -->
-                      <!-- <th scope="col">Fecha de aprobación</th> -->
-                      <!-- <th scope="col">Fecha de desembolso</th> -->
-                      <!-- <th scope="col">Documento soporte</th> -->
-                      <th scope="col">Observaciones</th>
-                      <th scope="col" class="text-center">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (desembolso of estuPreviosData.desembolsos ?? []; track desembolso) {
-                    <tr class="disbursement-row">
-                      <td class="disbursements-tree__number">
-                        #{{ desembolso.number_disbursement }}
-                      </td>
-                      <td>{{ desembolso.scheduled_date | date: 'dd/MM/yyyy' }}</td>
-                      <td class="disbursements-tree__amount text-end">
-                        {{ desembolso.value | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}
-                      </td>
-                      <td class="text-center">
-                        <span class="disbursements-tree__count">
-                          {{ desembolso.product_keys.length }} producto(s)
-                        </span>
-                      </td>
-                      <!-- <td>
-                          <span class="disbursements-tree__state">
-                            {{ nombreEstadoDesembolso(desembolso.state_id) }}
-                          </span>
-                        </td>
-                        <td>{{ desembolso.request_date | date: 'dd/MM/yyyy' }}</td>
-                        <td>{{ desembolso.validation_date | date: 'dd/MM/yyyy' }}</td>
-                        <td>{{ desembolso.approval_date | date: 'dd/MM/yyyy' }}</td>
-                        <td>{{ desembolso.disbursement_date | date: 'dd/MM/yyyy' }}</td>
-                        <td class="text-break">{{ desembolso.documento_soporte }}</td> -->
-                      <td class="text-break">{{ desembolso.observations }}</td>
-                      <td class="text-center">
-                        <button mat-icon-button color="primary" type="button" [attr.aria-label]="
-                              'Editar desembolso ' + desembolso.number_disbursement
-                            " title="Editar desembolso" (click)="agregarDesembolso(desembolso)"
-                          [disabled]="
-                              isLoading ||
-                              cargandoEstudio ||
-                              errorCarga ||
-                              cargandoEstadosDesembolso ||
-                              errorEstadosDesembolso
-                            ">
-                          <mat-icon>edit</mat-icon>
-                        </button>
-                      </td>
-                    </tr>
-                    @if (desembolso.product_keys.length > 0) {
-                    <tr class="disbursements-tree__branch">
-                      <td colspan="6">
-                        <details>
-                          <summary>
-                            <mat-icon class="disbursements-tree__chevron" aria-hidden="true">
-                              chevron_right
-                            </mat-icon>
-                            Ver productos asociados ({{ desembolso.product_keys.length }})
-                          </summary>
-                          <div class="table-responsive disbursements-tree__products">
-                            <table class="table mb-0">
-                              <caption class="visually-hidden">
-                                Productos del desembolso {{ desembolso.number_disbursement }}
-                              </caption>
-                              <thead>
-                                <tr>
-                                  <th scope="col">Código</th>
-                                  <th scope="col">Producto</th>
-                                  <th scope="col">Unidad de medida</th>
-                                  <th scope="col" class="text-end">Cantidad</th>
-                                  <th scope="col">Observaciones</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                @for (
-                                asociado of productosDesembolso(desembolso);
-                                track asociado.key
-                                ) {
-                                <tr class="disbursements-tree__product">
-                                  @if (asociado.producto; as producto) {
-                                  <td>{{ producto.code }}</td>
-                                  <td class="text-break">{{ producto.product }}</td>
-                                  <td>{{ producto.unit_measure ?? '-' }}</td>
-                                  <td class="text-end">{{ producto.quantity ?? '-' }}</td>
-                                  <td class="text-break">
-                                    {{ producto.observations ?? '-' }}
-                                  </td>
-                                  } @else {
-                                  <td colspan="5" class="text-danger">
-                                    No se encontró el producto asociado: {{ asociado.key }}
-                                  </td>
-                                  }
-                                </tr>
-                                }
-                              </tbody>
-                            </table>
-                          </div>
-                        </details>
-                      </td>
-                    </tr>
-                    }
-                    } @empty {
-                    <tr>
-                      <td colspan="6" class="disbursements-tree__empty text-center text-muted">
-                        No hay desembolsos registrados.
-                      </td>
-                    </tr>
-                    }
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <th scope="row" colspan="2">Total de desembolsos</th>
-                      <td class="disbursements-tree__amount text-end">
-                        {{ totalDesembolsos | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}
-                      </td>
-                      <td colspan="3"></td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
+              <app-seccion-detalle-estudio [controlador]="this" seccion="desembolsos"
+                [isLoading]="isLoading" [cargandoEstudio]="cargandoEstudio" [errorCarga]="errorCarga" />
               <div class="d-flex justify-content-end">
                 <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
               </div>

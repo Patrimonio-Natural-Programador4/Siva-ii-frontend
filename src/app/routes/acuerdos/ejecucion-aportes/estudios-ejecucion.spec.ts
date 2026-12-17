@@ -98,4 +98,49 @@ describe('Ejecución en creación y edición del estudio', () => {
     component.guardarEstudiosPrevios();
     expect(service.saveEstPrevios).toHaveBeenCalledTimes(1);
   });
+
+  it('envía objetivos, productos y desembolsos al crear desde evaluación', () => {
+    const component = TestBed.createComponent(EstudiosPreviosEspecifico).componentInstance;
+    component.evaluacion = { id: 5, implementer_id: 1, program_id: 2 };
+    const objetivos = [
+      {
+        code: '1',
+        product: 'Objetivo',
+        actividades: [
+          {
+            code: 'A1',
+            product: 'Actividad',
+            productos: [{ client_id: 'p1', code: 'P1', product: 'Producto' }],
+          },
+        ],
+      },
+    ];
+    const desembolsos = [
+      {
+        number_disbursement: 1,
+        scheduled_date: '2026-12-01',
+        value: 100,
+        state_id: 1,
+        product_keys: ['new:p1'],
+      },
+    ];
+    component.estuPreviosData.objetivos = objetivos;
+    component.estuPreviosData.desembolsos = desembolsos;
+    component.guardarEstudiosPrevios();
+    expect(service.saveEstPrevios).toHaveBeenCalledWith(
+      jasmine.objectContaining({ objetivos, desembolsos })
+    );
+  });
+
+  it('actualiza el total de aportes FPN al cambiar la lista desde evaluación', () => {
+    const component = TestBed.createComponent(EstudiosPreviosEspecifico).componentInstance;
+    expect(component.totalAportesFpn).toBe(0);
+    component.aportesFpn = [
+      { adquisition_id: 1, pid_id: 1, activity_id: 1, complementary_value: 100 },
+      { adquisition_id: 2, pid_id: 1, activity_id: 1, complementary_value: 200 },
+    ];
+    expect(component.totalAportesFpn).toBe(300);
+    component.quitarAporteFpn(component.aportesFpn[0]);
+    expect(component.totalAportesFpn).toBe(200);
+  });
 });

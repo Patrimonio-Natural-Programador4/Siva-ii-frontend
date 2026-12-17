@@ -31,6 +31,10 @@ export class AportesEi {
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
 
+  get totalAportes(): number {
+    return this.aportes.reduce((total, aporte) => total + aporte.complementary_value, 0);
+  }
+
   abrir(): void {
     if (this.disabled) return;
     const ref = this.drawer.open(AporteEiDrawer, { position: 'right', width: 'min(900px, 95vw)' });

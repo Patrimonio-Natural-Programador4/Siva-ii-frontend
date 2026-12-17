@@ -140,6 +140,8 @@ describe('EstudiosPreviosFormulario - campos EI', () => {
     headers[2].click();
     fixture.detectChanges();
     expect(root.textContent).toContain('PID existente');
+    const footer = root.querySelector('tr.mat-mdc-footer-row') as HTMLElement;
+    expect(footer.textContent).toContain('100');
     const abrir = Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find(button =>
       button.textContent?.includes('Agregar aportes FPN')
     )!;
@@ -162,8 +164,11 @@ describe('EstudiosPreviosFormulario - campos EI', () => {
     fixture.detectChanges();
     expect(ref.dismiss).toHaveBeenCalled();
     expect(root.textContent).toContain('PID nuevo');
+    expect(footer.textContent).toContain('300');
     expect(estudios.updateEstPrevios).not.toHaveBeenCalled();
     root.querySelector<HTMLButtonElement>('[aria-label="Quitar aporte FPN"]')!.click();
+    fixture.detectChanges();
+    expect(footer.textContent).toContain('200');
     estudios.updateEstPrevios.and.returnValue(of({ solicitud_exitosa: false, mensaje: 'Prueba' }));
     fixture.componentInstance.guardarEstudiosPrevios(false);
     expect(estudios.updateEstPrevios).toHaveBeenCalledWith(
