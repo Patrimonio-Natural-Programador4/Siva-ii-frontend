@@ -691,7 +691,17 @@
                     <i class="bi bi-check2-circle me-1"></i> Guardar
                     }
                   </button>
-
+                  <button mat-flat-button color="primary" type="button"
+                    (click)="guardarEstudiosPrevios(true)" [disabled]="isSavingEstudio || !fEvaluacion.valid || isLoading || !fEvaluacion.valid || hayErroresFinancieros
+                    ">
+                    <mat-icon>save</mat-icon>
+                    @if (isSavingEstudio) {
+                    <mat-spinner diameter="18" class="d-inline-block me-2"></mat-spinner>
+                    Guardando...
+                    } @else {
+                    <i class="bi bi-check2-circle me-1"></i> Guardar y enviar por aprobación
+                    }
+                  </button>
 
                 </div>
               </div>

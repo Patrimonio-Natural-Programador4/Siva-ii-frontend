@@ -444,7 +444,7 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
     });
   }
 
-  guardarEstudiosPrevios(): void {
+  guardarEstudiosPrevios(enviarAprobacion = false): void {
     if (this.isSavingEstudio) return;
     if (this.estuPreviosData.ejecucion_aportes !== undefined) {
       const error = errorEjecucion(
@@ -524,6 +524,7 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
           complementary_value,
         })
       ),
+      enviar_aprobacion: enviarAprobacion,
     };
 
     this.isSavingEstudio = true;
