@@ -170,6 +170,14 @@
 
           </mat-step>
 
+          <mat-step label="Documentos asociados">
+            <app-documentos-evaluacion [evaluacionGuid]="estudio.capacity_assessment_guid" />
+            <mat-card-actions align="end">
+              <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
+              <button mat-flat-button color="primary" type="button" matStepperNext>Continuar</button>
+            </mat-card-actions>
+          </mat-step>
+
           <!-- flujo de Aprobación -->
           <mat-step>
             <ng-template matStepLabel>Flujo de aprobación</ng-template>

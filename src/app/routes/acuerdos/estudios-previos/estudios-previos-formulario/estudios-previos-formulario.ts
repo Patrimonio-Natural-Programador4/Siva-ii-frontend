@@ -15,6 +15,7 @@ import { ImplementerModel } from 'src/app/models/implementers';
 //import { PersonModel } from 'src/app/models/personas';
 import { Programs } from 'src/app/models/programs';
 import { EstudiosPreviosRiesgosTabla } from 'src/app/routes/acuerdos/estudios-previos/estudios-previos-riesgos/estudios-previos-riesgos-tabla/estudios-previos-riesgos-tabla';
+import { DocumentosEvaluacion } from '../documentos-evaluacion/documentos-evaluacion';
 
 import { CommonModule, TitleCasePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -51,6 +52,7 @@ import { errorEjecucion } from 'src/app/models/ejecucion-aportes';
     CommonModule,
     MatStepperModule,
     EstudiosPreviosRiesgosTabla,
+    DocumentosEvaluacion,
     TitleCasePipe,
     NgSelectModule,
     MatTableModule,

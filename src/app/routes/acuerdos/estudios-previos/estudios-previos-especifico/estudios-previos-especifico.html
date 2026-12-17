@@ -135,7 +135,13 @@
 
           </mat-step>
 
-
+          <mat-step label="Documentos asociados">
+            <app-documentos-evaluacion [evaluacionGuid]="evaluacion.guid" />
+            <mat-card-actions align="end">
+              <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
+              <button mat-flat-button color="primary" type="button" matStepperNext>Continuar</button>
+            </mat-card-actions>
+          </mat-step>
 
           <!-- Crear estudio previo -->
 
@@ -610,7 +616,10 @@
             </mat-card-actions>
           </mat-step>
           <mat-step label="Riesgos">
-            <app-estudios-previos-riesgos-tabla [estudioPrevioId]="estuPreviosData.id" />
+            <app-estudios-previos-riesgos-tabla [estudioPrevioId]="estuPreviosData.id"
+              [permitirTemporales]="!idEstPrevios" [riesgosTemporales]="estuPreviosData.riesgos ?? []"
+              (riesgosTemporalesChange)="estuPreviosData.riesgos = $event"
+              [deshabilitado]="isSavingEstudio" />
             <mat-card-actions align="end">
               <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
               <button mat-flat-button color="primary" type="button" matStepperNext>Continuar</button>

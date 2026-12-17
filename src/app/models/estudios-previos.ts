@@ -3,8 +3,10 @@ import { DesembolsoEstudio } from './desembolsos-estudio';
 import { AporteEi } from './aportes-ei';
 import { AporteFpn } from './fuentes';
 import { EjecucionAporte } from './ejecucion-aportes';
+import { RisksModel } from './risks';
 
 export class PreviousStudiesModel {
+  riesgos?: RisksModel[];
   ejecucion_aportes?: EjecucionAporte[];
   aportes_ei?: AporteEi[];
   id?: number;
@@ -32,6 +34,7 @@ export class PreviousStudiesModel {
   persons_id?: number;
   capacity_assessment?: string;
   capacity_assessment_id?: number;
+  capacity_assessment_guid?: string | null;
   contributions_fpn?: number;
   estimated_term?: string;
   programs?: string;

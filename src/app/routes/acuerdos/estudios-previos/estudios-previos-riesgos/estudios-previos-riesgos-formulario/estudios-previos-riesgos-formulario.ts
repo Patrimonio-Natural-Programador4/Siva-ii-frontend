@@ -9,8 +9,9 @@ import { RisksModel } from 'src/app/models/risks';
 import { RisksService } from 'src/app/services/risks.service';
 
 export interface RiesgoFormularioData {
-  estudioPrevioId: number;
+  estudioPrevioId?: number;
   riesgo?: RisksModel;
+  temporal?: boolean;
 }
 @Component({
   selector: 'app-estudios-previos-riesgos-formulario',
@@ -57,6 +58,12 @@ export class EstudiosPreviosRiesgosFormulario implements OnInit {
       mitigation: this.form.value.mitigation ?? '',
       previous_studies_id: this.data.estudioPrevioId,
     };
+
+    if (this.data.temporal) {
+      this.isSaving = false;
+      this.dialogRef.close(riesgo);
+      return;
+    }
 
     const request$ = this.esEdicion
       ? this.risksService.update_risk(riesgo)

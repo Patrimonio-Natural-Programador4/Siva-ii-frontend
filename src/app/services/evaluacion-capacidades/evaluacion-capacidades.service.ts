@@ -81,7 +81,7 @@ export class EvaluacionCapacidadesService {
     return this.http.get<EvaluacionCapacidadesModel>(`${this.apiUrl}/${guid}/detalle`);
   }
 
-  getDocumentosAsociados(guid: string): Observable<any[]> {
+  getDocumentosAsociados(guid: string): Observable<DocumentoAsociadoEvaluacionCapacidades[]> {
     return this.http.get<DocumentoAsociadoEvaluacionCapacidades[]>(
       `${this.apiUrl}/${guid}/documentos_asociados`
     );

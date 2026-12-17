@@ -410,11 +410,21 @@
                 </button>
               </div>
             </mat-step>
+            <mat-step label="Documentos asociados">
+              <app-documentos-evaluacion [evaluacionGuid]="estuPreviosData.capacity_assessment_guid" />
+              <div class="d-flex flex-wrap justify-content-end gap-2">
+                <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
+                <button mat-flat-button color="primary" type="button" matStepperNext>Continuar</button>
+              </div>
+            </mat-step>
             <mat-step>
 
               <ng-template matStepLabel>Riesgos</ng-template>
 
-              <app-estudios-previos-riesgos-tabla [estudioPrevioId]="estuPreviosData.id" />
+              <app-estudios-previos-riesgos-tabla [estudioPrevioId]="estuPreviosData.id"
+                [permitirTemporales]="!guidEstudio" [riesgosTemporales]="estuPreviosData.riesgos ?? []"
+                (riesgosTemporalesChange)="estuPreviosData.riesgos = $event"
+                [deshabilitado]="isLoading || cargandoEstudio || errorCarga" />
               <div class="step-actions between">
                 <button mat-stroked-button type="button" matStepperPrevious>Atrás</button>
                 <button mat-flat-button color="primary" type="button" matStepperNext>

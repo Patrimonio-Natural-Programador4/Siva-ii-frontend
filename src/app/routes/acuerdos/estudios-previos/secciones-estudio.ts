@@ -112,6 +112,8 @@ export abstract class SeccionesEstudio {
           product: registro.product,
           unit_measure: registro.unit_measure,
           quantity: registro.quantity,
+          expected_fulfillment_date: registro.expected_fulfillment_date,
+          value: registro.value,
           observations: registro.observations,
           modificar: true,
         });

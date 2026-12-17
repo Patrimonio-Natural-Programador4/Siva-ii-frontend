@@ -6,6 +6,8 @@ export interface ProductoEstudio {
   product: string | null;
   unit_measure?: string | null;
   quantity?: number | string | null;
+  expected_fulfillment_date?: string | null;
+  value?: number | string | null;
   observations?: string | null;
   state_id?: number | null;
 }

@@ -16,6 +16,7 @@ import { ModalitiesService } from 'src/app/services/modalidades.service';
 import { EstudiosPreviosEspecifico } from './estudios-previos-especifico';
 import { PageHeader } from '@shared';
 import { of } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({ selector: 'page-header', template: '' })
 class PageHeaderStub {}
@@ -23,8 +24,17 @@ class PageHeaderStub {}
 describe('Estudios previos desde evaluación', () => {
   it('muestra y permite navegar los pasos adicionales', () => {
     const drawer = jasmine.createSpyObj('MtxDrawer', ['open']);
+    const dialog = jasmine.createSpyObj('MatDialog', ['open']);
+    const riesgo = { risk: 'Riesgo temporal', mitigation: 'Medida preventiva' };
+    dialog.open.and.returnValue({ afterClosed: () => of(riesgo) });
     const estudios = jasmine.createSpyObj('EstudiosPreviosService', ['saveEstPrevios']);
     estudios.saveEstPrevios.and.returnValue(of({ solicitud_exitosa: false }));
+    const evaluaciones = jasmine.createSpyObj('EvaluacionCapacidadesService', [
+      'getDocumentosAsociados',
+    ]);
+    evaluaciones.getDocumentosAsociados.and.returnValue(
+      of([{ id: 1, attachment_name: 'evaluacion.pdf' }])
+    );
     TestBed.configureTestingModule({
       imports: [EstudiosPreviosEspecifico],
       providers: [
@@ -36,10 +46,11 @@ describe('Estudios previos desde evaluación', () => {
           useValue: { snapshot: { params: {}, paramMap: { get: () => null } } },
         },
         { provide: MtxDrawer, useValue: drawer },
+        { provide: MatDialog, useValue: dialog },
         { provide: EstudiosPreviosService, useValue: estudios },
+        { provide: EvaluacionCapacidadesService, useValue: evaluaciones },
         ...[
           ImplementersService,
-          EvaluacionCapacidadesService,
           ProgramsService,
           PersonsService,
           CapacityAssessmentStateService,
@@ -69,12 +80,29 @@ describe('Estudios previos desde evaluación', () => {
     const headers: HTMLElement[] = Array.from(
       fixture.nativeElement.querySelectorAll('mat-step-header')
     );
-    for (const label of ['Riesgos', 'Objetivos, Actividades y Productos', 'Desembolsos']) {
+    for (const label of [
+      'Documentos asociados',
+      'Riesgos',
+      'Objetivos, Actividades y Productos',
+      'Desembolsos',
+    ]) {
       expect(headers.some(header => header.textContent?.includes(label))).toBeTrue();
     }
+    headers.find(header => header.textContent?.includes('Documentos asociados'))!.click();
+    fixture.detectChanges();
+    expect(evaluaciones.getDocumentosAsociados).toHaveBeenCalledWith('evaluacion');
+    expect(fixture.nativeElement.textContent).toContain('evaluacion.pdf');
     headers.find(header => header.textContent?.includes('Riesgos'))!.click();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Guarda primero el estudio previo');
+    expect(fixture.nativeElement.textContent).toContain('Agregar riesgo');
+    expect(fixture.nativeElement.textContent).not.toContain('Guarda primero el estudio previo');
+    const riesgoButton = Array.from<HTMLButtonElement>(
+      fixture.nativeElement.querySelectorAll('button')
+    ).find(button => button.textContent?.includes('Agregar riesgo'))!;
+    riesgoButton.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Riesgo temporal');
+    expect(estudios.saveEstPrevios).not.toHaveBeenCalled();
     headers
       .find(header => header.textContent?.includes('Objetivos, Actividades y Productos'))!
       .click();
@@ -109,6 +137,7 @@ describe('Estudios previos desde evaluación', () => {
       jasmine.objectContaining({
         objetivos: [jasmine.objectContaining({ product: 'Objetivo' })],
         desembolsos: [desembolso],
+        riesgos: [riesgo],
       })
     );
     fixture.destroy();

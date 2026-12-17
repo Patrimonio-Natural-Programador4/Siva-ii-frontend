@@ -56,6 +56,8 @@ export class ProductosForm {
         ? {
             unit_measure: unitMeasure,
             quantity: this.registro.quantity,
+            expected_fulfillment_date: this.registro.expected_fulfillment_date || null,
+            value: this.registro.value === '' ? null : (this.registro.value ?? null),
             observations: this.registro.observations?.trim(),
             state_id: this.data.registro?.state_id ?? 1,
           }

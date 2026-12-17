@@ -51,6 +51,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { SeccionesEstudio } from '../secciones-estudio';
 import { SeccionDetalleEstudio } from '../seccion-detalle-estudio';
 import { EstudiosPreviosRiesgosTabla } from '../estudios-previos-riesgos/estudios-previos-riesgos-tabla/estudios-previos-riesgos-tabla';
+import { DocumentosEvaluacion } from '../documentos-evaluacion/documentos-evaluacion';
 
 @Component({
   selector: 'app-estudios-previos-especifico',
@@ -72,6 +73,7 @@ import { EstudiosPreviosRiesgosTabla } from '../estudios-previos-riesgos/estudio
     EjecucionAportes,
     SeccionDetalleEstudio,
     EstudiosPreviosRiesgosTabla,
+    DocumentosEvaluacion,
   ],
   templateUrl: './estudios-previos-especifico.html',
   styleUrl: './estudios-previos-especifico.scss',
@@ -513,6 +515,7 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
       ejecucion_aportes: this.estuPreviosData.ejecucion_aportes,
       objetivos: this.estuPreviosData.objetivos ?? [],
       desembolsos: this.estuPreviosData.desembolsos ?? [],
+      riesgos: this.estuPreviosData.riesgos ?? [],
       aportes_fpn: this.aportesFpn.map(
         ({ adquisition_id, pid_id, activity_id, complementary_value }) => ({
           adquisition_id,
