@@ -170,7 +170,7 @@
               </div>
             </mat-step>
 
-            <mat-step label="Aspectos Financieros">
+            <!-- <mat-step label="Aspectos Financieros">
               <div class="row g-3 mb-4">
                 <div class="col-md-4">
                   <label for="total_value" class="form-label ">Valor total</label>
@@ -232,7 +232,7 @@
                   Continuar
                 </button>
               </div>
-            </mat-step>
+            </mat-step> -->
 
             <mat-step label="Aportes FPN">
               <button mat-flat-button color="primary" type="button" (click)="abrirFuentes()"
@@ -311,8 +311,8 @@
               </div>
             </mat-step>
 
-            <mat-step label="Asignación y Clasificación">
-              <div class="row g-3 mb-2">
+            <!-- <mat-step label="Asignación y Clasificación"> -->
+              <!-- <div class="row g-3 mb-2"> -->
 
                 <!-- Estado de Evaluación
                 <div class="col-md-6">
@@ -332,7 +332,7 @@
                 </div> -->
 
                 <!-- Implementadora -->
-                <div class="col-md-4">
+                <!-- <div class="col-md-4">
                   <label for="implementer_id" class="form-label">Implementadora</label>
                   <ng-select #selImpl labelForId="implementer_id" name="implementer_id"
                     appendTo="body" placeholder="Seleccione una implementadora"
@@ -346,7 +346,7 @@
                     <ng-option [value]="implementer.id">{{ implementer.acronym }}</ng-option>
                     }
                   </ng-select>
-                </div>
+                </div> -->
 
                 <!-- Líder del Pilar
                 <div class="col-md-4">
@@ -370,7 +370,7 @@
                 </div> -->
 
                 <!-- Evaluación de Capacidades -->
-                <div class="col-md-4">
+                <!-- <div class="col-md-4">
                   <label for="capacity_assessment_id" class="form-label ">
                     Evaluación de capacidades
                   </label>
@@ -386,10 +386,10 @@
                     </option>
                     }
                   </select>
-                </div>
+                </div> -->
 
                 <!-- Programa -->
-                <div class="col-md-4">
+                <!-- <div class="col-md-4">
                   <label for="p" class="form-label ">Programa</label>
                   <select id="program_id" name="program_id" class="form-select"
                     [(ngModel)]="estuPreviosData.program_id">
@@ -401,15 +401,15 @@
                     }
                   </select>
                 </div>
-              </div>
+              </div> -->
 
-              <div class="d-flex flex-wrap justify-content-end gap-2">
+              <!-- <div class="d-flex flex-wrap justify-content-end gap-2">
                 <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
                 <button mat-flat-button color="primary" type="button" matStepperNext>
                   Continuar
                 </button>
-              </div>
-            </mat-step>
+              </div> -->
+            <!-- </mat-step> -->
             <mat-step label="Documentos asociados">
               <app-documentos-evaluacion [evaluacionGuid]="estuPreviosData.capacity_assessment_guid" />
               <div class="d-flex flex-wrap justify-content-end gap-2">
