@@ -55,6 +55,14 @@ export class PreviousStudiesModel {
   framework_agreement_id?: number | null;
   aportes_fpn?: AporteFpn[];
 
+  department?: string;
+  municipality?: string;
+  village?: string;
+  have_aatis?: boolean;
+  aatis?: string;
+  councils?: string;
+  resguardo?: string;
+
   constructor(data?: Partial<PreviousStudiesModel>) {
     Object.assign(this, data);
   }
@@ -94,6 +102,14 @@ export class PreviousStudiesCreateModel {
   modality_id?: number;
   agreement_type_id?: number;
   framework_agreement_id?: number;
+
+  department?: string;
+  municipality?: string;
+  village?: string;
+  have_aatis?: boolean;
+  aatis?: string;
+  councils?: string;
+  resguardo?: string;
 
   constructor(data?: Partial<PreviousStudiesCreateModel>) {
     Object.assign(this, data);
@@ -142,6 +158,13 @@ export class PreviousStudiesListModel {
   agreement_type_id?: number;
   agreement_type?: string;
   modality?: string;
+  department?: string;
+  municipality?: string;
+  village?: string;
+  have_aatis?: boolean;
+  aatis?: string;
+  councils?: string;
+  resguardo?: string;
   constructor(data?: Partial<PreviousStudiesListModel>) {
     Object.assign(this, data);
   }

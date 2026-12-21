@@ -164,6 +164,13 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
     framework_agreement_id: null,
     objetivos: [],
     desembolsos: [],
+    department: '',
+    municipality: '',
+    village: '',
+    have_aatis: false,
+    aatis: '',
+    councils: '',
+    resguardo: '',
   });
   /************************************************ */
 
@@ -525,6 +532,13 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
         })
       ),
       enviar_aprobacion: enviarAprobacion,
+      department: this.estuPreviosData.department,
+      municipality: this.estuPreviosData.municipality,
+      village: this.estuPreviosData.village,
+      have_aatis: this.estuPreviosData.have_aatis,
+      aatis: this.estuPreviosData.aatis,
+      councils: this.estuPreviosData.councils,
+      resguardo: this.estuPreviosData.resguardo,
     };
 
     this.isSavingEstudio = true;
@@ -548,6 +562,13 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
             program_id,
             //capacity_assessment_id: id,
             prevou_study_id: response.identity,
+            department: this.estuPreviosData.department,
+            municipality: this.estuPreviosData.municipality,
+            village: this.estuPreviosData.village,
+            have_aatis: this.estuPreviosData.have_aatis,
+            aatis: this.estuPreviosData.aatis,
+            councils: this.estuPreviosData.councils,
+            resguard: this.estuPreviosData.resguardo,
           };
 
           this.router.navigate(['/acuerdos/estudios-previos']);
@@ -737,5 +758,21 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
   get colClass(): string {
     const w = this.esAcuerdoMarco ? 'col-md-3' : 'col-md-4';
     return w;
+  }
+
+  // OPCIONES HAVE_AATIS
+
+  options = {
+    si: true,
+    no: false,
+  };
+
+  selectedOption: boolean | null = null;
+
+  get optionsList() {
+    return Object.entries(this.options).map(([key, value]) => ({
+      label: key,
+      value,
+    }));
   }
 }
