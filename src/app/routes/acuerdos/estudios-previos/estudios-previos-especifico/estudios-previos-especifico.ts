@@ -6,7 +6,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { PageHeader } from '@shared';
 import { TitleCasePipe } from '@angular/common';
@@ -31,7 +31,6 @@ import { AcuerdoModel } from 'src/app/models/acuerdos';
 import { ImplementerModel } from 'src/app/models/implementers';
 import { PersonModel } from 'src/app/models/personas';
 import { Programs } from 'src/app/models/programs';
-import { EstudiosPreviosService } from 'src/app/services/estudios-previos/estudios-previos.service';
 import { AgreementsService } from 'src/app/services/agreements/agreements';
 import { ProgramsService } from 'src/app/services/programs.service';
 import { environment } from '@env/environment';
@@ -42,7 +41,6 @@ import { ModalitiesService } from 'src/app/services/modalidades.service';
 import { ModalidadModel } from 'src/app/models/modalidades';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AcuerdoListModel } from 'src/app/models/acuerdos';
-import { MtxDrawer } from '@ng-matero/extensions/drawer';
 import { takeUntil } from 'rxjs';
 import { Fuentes } from '../../fuentes/fuentes';
 import { AporteFpn } from 'src/app/models/fuentes';
@@ -50,6 +48,10 @@ import { AportesEi } from '../../aportes-ei/aportes-ei';
 import { EjecucionAportes } from '../../ejecucion-aportes/ejecucion-aportes';
 import { errorEjecucion } from 'src/app/models/ejecucion-aportes';
 import { HttpErrorResponse } from '@angular/common/http';
+import { SeccionesEstudio } from '../secciones-estudio';
+import { SeccionDetalleEstudio } from '../seccion-detalle-estudio';
+import { EstudiosPreviosRiesgosTabla } from '../estudios-previos-riesgos/estudios-previos-riesgos-tabla/estudios-previos-riesgos-tabla';
+import { DocumentosEvaluacion } from '../documentos-evaluacion/documentos-evaluacion';
 
 @Component({
   selector: 'app-estudios-previos-especifico',
@@ -69,22 +71,23 @@ import { HttpErrorResponse } from '@angular/common/http';
     NgSelectModule,
     AportesEi,
     EjecucionAportes,
+    SeccionDetalleEstudio,
+    EstudiosPreviosRiesgosTabla,
+    DocumentosEvaluacion,
   ],
   templateUrl: './estudios-previos-especifico.html',
   styleUrl: './estudios-previos-especifico.scss',
 })
-export class EstudiosPreviosEspecifico implements OnInit {
+export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnInit {
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly service = inject(EvaluacionCapacidadesService);
-  private readonly EstudiosPreviosService = inject(EstudiosPreviosService);
   private readonly ImplementersService = inject(ImplementersService);
   private readonly PersonsService = inject(PersonsService);
   private readonly CapacityAssessmentStateService = inject(CapacityAssessmentStateService);
   private readonly EvaluacionCapacidadesService = inject(EvaluacionCapacidadesService);
   private readonly ProgramsService = inject(ProgramsService);
-  private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   private readonly tipoSolicitudAprobacion = 'APP_EC';
   private readonly urlActual = this.router.url;
@@ -103,9 +106,12 @@ export class EstudiosPreviosEspecifico implements OnInit {
   agrement_types: TipoAcuerdoModel[] = [];
   modalities: ModalidadModel[] = [];
   Agrementss: AcuerdoListModel[] = [];
-  private readonly drawer = inject(MtxDrawer);
   aportesFpn: AporteFpn[] = [];
   readonly columnasAportes = ['pid', 'pilar', 'actividad', 'nombre', 'aporte', 'acciones'];
+
+  get totalAportesFpn(): number {
+    return this.aportesFpn.reduce((total, aporte) => total + aporte.complementary_value, 0);
+  }
 
   abrirFuentes(): void {
     const ref = this.drawer.open(Fuentes, { position: 'right', width: 'min(900px, 95vw)' });
@@ -156,6 +162,8 @@ export class EstudiosPreviosEspecifico implements OnInit {
     modality_id: null,
     agreement_type_id: null,
     framework_agreement_id: null,
+    objetivos: [],
+    desembolsos: [],
   });
   /************************************************ */
 
@@ -212,6 +220,7 @@ export class EstudiosPreviosEspecifico implements OnInit {
     this.listarPrograms();
     this.listarTposAcuerdo();
     this.listarModalidades();
+    this.listarEstadosDesembolso();
 
     if (this.idEstPrevios) {
       this.EstudiosPreviosService.getEstPreviosById(this.idEstPrevios).subscribe({
@@ -435,7 +444,7 @@ export class EstudiosPreviosEspecifico implements OnInit {
     });
   }
 
-  guardarEstudiosPrevios(): void {
+  guardarEstudiosPrevios(enviarAprobacion = false): void {
     if (this.isSavingEstudio) return;
     if (this.estuPreviosData.ejecucion_aportes !== undefined) {
       const error = errorEjecucion(
@@ -504,6 +513,9 @@ export class EstudiosPreviosEspecifico implements OnInit {
       modality_id: this.estuPreviosData.modality_id,
       aportes_ei: this.estuPreviosData.aportes_ei ?? [],
       ejecucion_aportes: this.estuPreviosData.ejecucion_aportes,
+      objetivos: this.estuPreviosData.objetivos ?? [],
+      desembolsos: this.estuPreviosData.desembolsos ?? [],
+      riesgos: this.estuPreviosData.riesgos ?? [],
       aportes_fpn: this.aportesFpn.map(
         ({ adquisition_id, pid_id, activity_id, complementary_value }) => ({
           adquisition_id,
@@ -512,6 +524,7 @@ export class EstudiosPreviosEspecifico implements OnInit {
           complementary_value,
         })
       ),
+      enviar_aprobacion: enviarAprobacion,
     };
 
     this.isSavingEstudio = true;

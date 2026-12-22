@@ -14,6 +14,13 @@ import { ResponseRequest } from 'src/app/models/response-request';
 import { SolicitudAprobacionHistorial } from 'src/app/models/solicitud-aprobacion-historial';
 import { AccionesSolicitudAprobacion } from 'src/app/models/acciones-solicitud-aprobacion';
 import { DocumentoAsociadoEvaluacionCapacidades } from 'src/app/models/documento-asociado-evaluacion-capacidades';
+import { UsuarioAsignableAprobacion } from 'src/app/models/asignacion-responsable-aprobacion';
+
+export interface RevisoresInicio {
+  asigna_revisor: boolean;
+  paso_id?: number;
+  usuarios: UsuarioAsignableAprobacion[];
+}
 
 @Injectable({ providedIn: 'root' })
 export class EvaluacionCapacidadesService {
@@ -65,11 +72,16 @@ export class EvaluacionCapacidadesService {
     return this.http.get<MaxNumber>(`${this.apiUrl}/codigo_numero_mayor`);
   }
 
+  getRevisoresInicio(programId: number, pillarId: number): Observable<RevisoresInicio> {
+    const params = new HttpParams().set('program_id', programId).set('pillar_id', pillarId);
+    return this.http.get<RevisoresInicio>(`${this.apiUrl}/revisores-inicio`, { params });
+  }
+
   getPorGuid(guid: string): Observable<EvaluacionCapacidadesModel> {
     return this.http.get<EvaluacionCapacidadesModel>(`${this.apiUrl}/${guid}/detalle`);
   }
 
-  getDocumentosAsociados(guid: string): Observable<any[]> {
+  getDocumentosAsociados(guid: string): Observable<DocumentoAsociadoEvaluacionCapacidades[]> {
     return this.http.get<DocumentoAsociadoEvaluacionCapacidades[]>(
       `${this.apiUrl}/${guid}/documentos_asociados`
     );

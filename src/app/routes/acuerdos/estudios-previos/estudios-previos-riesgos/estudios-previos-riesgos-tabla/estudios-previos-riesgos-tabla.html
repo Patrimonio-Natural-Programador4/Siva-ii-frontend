@@ -1,18 +1,18 @@
 <div class="d-flex justify-content-end mt-3 mb-3">
   <button mat-flat-button color="primary" type="button" (click)="agregarRiesgo()"
-    [disabled]="!estudioPrevioId()">
+    [disabled]="deshabilitado() || (!estudioPrevioId() && !permitirTemporales())">
     <mat-icon>add</mat-icon>
     Agregar riesgo
   </button>
 </div>
 
-@if (!estudioPrevioId()) {
+@if (!estudioPrevioId() && !permitirTemporales()) {
 <div class="empty-step">Guarda primero el estudio previo para poder registrar riesgos.</div>
 } @else if (isLoading) {
 <div class="empty-step">Cargando riesgos...</div>
-} @else if (riesgos.length > 0) {
+} @else if (riesgosVisibles.length > 0) {
 <div class="app-data-table-wrapper" style="overflow: auto;">
-  <table mat-table [dataSource]="riesgos" class="app-data-table">
+  <table mat-table [dataSource]="riesgosVisibles" class="app-data-table">
 
     <ng-container matColumnDef="risk">
       <th mat-header-cell *matHeaderCellDef style="text-align: center;">Riesgo</th>
@@ -27,9 +27,14 @@
     <ng-container matColumnDef="acciones" stickyEnd>
       <th mat-header-cell *matHeaderCellDef style="text-align: center;">Acciones</th>
       <td mat-cell *matCellDef="let r" style="text-align: center;">
-        <a title="Editar riesgo" (click)="editarRiesgo(r)">
+        <button mat-icon-button type="button" aria-label="Editar riesgo" [disabled]="deshabilitado()" (click)="editarRiesgo(r)">
           <mat-icon>edit</mat-icon>
-        </a>
+        </button>
+        @if (!estudioPrevioId()) {
+        <button mat-icon-button type="button" aria-label="Quitar riesgo" [disabled]="deshabilitado()" (click)="quitarRiesgo(r)">
+          <mat-icon>delete</mat-icon>
+        </button>
+        }
       </td>
     </ng-container>
 

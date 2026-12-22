@@ -84,6 +84,35 @@
         }
       </div>
       <div class="mb-3">
+        <label for="producto-fecha-programada" class="form-label fw-bold">
+          Fecha programada de ejecución
+        </label>
+        <input
+          id="producto-fecha-programada"
+          name="expected_fulfillment_date"
+          class="form-control"
+          type="date"
+          [(ngModel)]="registro.expected_fulfillment_date"
+        />
+      </div>
+      <div class="mb-3">
+        <label for="producto-valor" class="form-label fw-bold">Valor de referencia</label>
+        <input
+          id="producto-valor"
+          name="value"
+          class="form-control"
+          type="text"
+          inputmode="decimal"
+          pattern="[0-9]{1,13}(\.[0-9]{1,2})?"
+          [(ngModel)]="registro.value"
+          #valor="ngModel"
+          [class.is-invalid]="valor.invalid && valor.touched"
+        />
+        @if (valor.invalid && valor.touched) {
+          <div class="invalid-feedback">Ingrese un valor válido, con hasta dos decimales.</div>
+        }
+      </div>
+      <div class="mb-3">
         <label for="producto-observaciones" class="form-label fw-bold">Observaciones</label>
         <textarea
           id="producto-observaciones"

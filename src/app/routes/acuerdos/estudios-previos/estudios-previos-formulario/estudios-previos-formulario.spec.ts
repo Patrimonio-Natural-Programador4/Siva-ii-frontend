@@ -52,13 +52,31 @@ describe('EstudiosPreviosFormulario - productos', () => {
         { provide: ImplementersService, useValue: { getImplementers: () => of([]) } },
         { provide: PersonsService, useValue: { getPersons: () => of([]) } },
         { provide: CapacityAssessmentStateService, useValue: { getCapStates: () => of([]) } },
-        { provide: EvaluacionCapacidadesService, useValue: { getEvaCapacidades: () => of([]) } },
+        {
+          provide: EvaluacionCapacidadesService,
+          useValue: {
+            getEvaCapacidades: () => of([]),
+            getDocumentosAsociados: () => of([{ id: 1, attachment_name: 'evaluacion.pdf' }]),
+          },
+        },
         { provide: ProgramsService, useValue: { getPrograms: () => of([]) } },
       ],
     }).overrideComponent(EstudiosPreviosFormulario, {
       remove: { imports: [PageHeader] },
       add: { imports: [PageHeaderStub] },
     });
+  });
+
+  it('muestra los documentos de la evaluación del estudio al editar', () => {
+    const fixture = TestBed.createComponent(EstudiosPreviosFormulario);
+    fixture.componentInstance.estuPreviosData.capacity_assessment_guid = 'evaluacion';
+    fixture.detectChanges();
+    const headers: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('mat-step-header')
+    );
+    headers.find(header => header.textContent?.includes('Documentos asociados'))!.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('evaluacion.pdf');
   });
 
   it('abre el drawer, agrega los tres niveles a la tabla y solo envia al guardar', async () => {
@@ -85,6 +103,8 @@ describe('EstudiosPreviosFormulario - productos', () => {
         product: 'Producto A',
         unit_measure: 'Informes',
         quantity: '2.50',
+        expected_fulfillment_date: '2027-03-20',
+        value: '1250.50',
         observations: 'Entrega',
         state_id: 1,
       })
@@ -100,13 +120,17 @@ describe('EstudiosPreviosFormulario - productos', () => {
     expect(fixture.nativeElement.querySelectorAll('.products-tree__objective').length).toBe(1);
     expect(fixture.nativeElement.querySelectorAll('.products-tree__activity').length).toBe(1);
     expect(fixture.nativeElement.querySelectorAll('.products-tree__product').length).toBe(1);
+    const productRow: HTMLTableRowElement =
+      fixture.nativeElement.querySelector('.products-tree__product');
+    expect(productRow.textContent).toContain('20/03/2027');
+    expect(productRow.textContent).toContain('1,250.50');
     const objectiveRow: HTMLTableRowElement = fixture.nativeElement.querySelector(
       '.products-tree__objective'
     );
     const activityRow: HTMLTableRowElement = fixture.nativeElement.querySelector(
       '.products-tree__activity'
     );
-    expect(objectiveRow.cells[1].colSpan).toBe(4);
+    expect(objectiveRow.cells[1].colSpan).toBe(3);
     expect(activityRow.cells[1].colSpan).toBe(4);
     expect(objectiveRow.textContent).toContain('OBJ');
     expect(activityRow.textContent).toContain('ACT');
@@ -235,6 +259,8 @@ describe('EstudiosPreviosFormulario - productos', () => {
         product: 'Editado',
         unit_measure: 'Documento',
         quantity: '3.75',
+        expected_fulfillment_date: '2027-05-01',
+        value: '0',
         observations: 'Cambio',
         state_id: 1,
       })
@@ -251,6 +277,8 @@ describe('EstudiosPreviosFormulario - productos', () => {
         code: 'P2',
         product: 'Editado',
         quantity: '3.75',
+        expected_fulfillment_date: '2027-05-01',
+        value: '0',
         state_id: 5,
         modificar: true,
       })

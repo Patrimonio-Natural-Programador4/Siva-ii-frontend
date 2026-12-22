@@ -83,7 +83,7 @@
             <div class="col-md-4 mb-3">
               <label for="programa" class="form-label font-weight-bold">Programa</label>
               <select id="programa" name="program_id" class="form-select"
-                [(ngModel)]="evaCapacidadesData.program_id">
+                [(ngModel)]="evaCapacidadesData.program_id" (ngModelChange)="onFlujoChange()">
                 <option ngValue="2" disabled selected>Seleccione un programa</option>
                 @for (prog of programsByMtf; track prog.id_programa || $index) {
                 <option [value]="prog.id_programa">
@@ -99,7 +99,7 @@
             <div class="col-md-4 mb-3">
               <label for="pid" class="form-label font-weight-bold">Pilar</label>
               <select id="pid" name="pid_id" class="form-select"
-                [(ngModel)]="evaCapacidadesData.pillar_id">
+                [(ngModel)]="evaCapacidadesData.pillar_id" (ngModelChange)="onFlujoChange()">
                 <option value="" disabled selected>Seleccione un Pilar</option>
                 @for (pilar of pilares; track pilar.id || $index) {
                 <option [value]="pilar.id">
@@ -108,6 +108,27 @@
                 }
               </select>
             </div>
+
+            @if (errorFlujo) {
+            <div class="col-12 mb-3">
+              <span class="text-danger">No se pudo consultar el flujo de aprobación.</span>
+              <button type="button" mat-button (click)="onFlujoChange()">Reintentar</button>
+            </div>
+            }
+
+            @if (asignaRevisor) {
+            <div class="col-md-4 mb-3">
+              <label for="reviewer" class="form-label font-weight-bold">Revisor del siguiente rol</label>
+              <ng-select labelForId="reviewer" name="reviewer_user_id" appendTo="body"
+                placeholder="Seleccione un revisor (opcional)" notFoundText="Sin revisores disponibles"
+                [(ngModel)]="evaCapacidadesData.reviewer_user_id">
+                @for (revisor of revisores; track revisor.user_id) {
+                <ng-option [value]="revisor.user_id">{{ revisor.name }}</ng-option>
+                }
+              </ng-select>
+              <!-- <small>La selección se aplica al enviar por aprobación; no se guarda en borrador.</small> -->
+            </div>
+            }
 
             <!-- PID -->
             <!-- <div class="col-md-4 mb-3" *ngIf="evaCapacidadesData.pillar_id != 4">
@@ -233,7 +254,7 @@
           </span>
         </button>
         <button type="button" mat-flat-button color="primary"
-          [disabled]="isLoading" (click)="guardarEvaluacionCapacidades(true)">
+          [disabled]="isLoading || consultandoFlujo || errorFlujo" (click)="guardarEvaluacionCapacidades(true)">
           <span *ngIf="!isLoading">Envíar por aprobación</span>
           <span *ngIf="isLoading">
             <i class="fas fa-spinner fa-spin"></i>

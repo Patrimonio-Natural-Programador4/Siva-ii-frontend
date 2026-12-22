@@ -134,4 +134,22 @@ describe('Aportes EI', () => {
     expect(output).toHaveBeenCalledWith([]);
     section.destroy();
   });
+
+  it('muestra la suma en el pie y la actualiza al quitar aportes', () => {
+    const section = TestBed.createComponent(AportesEi);
+    const primero = { implementer_id: 1, complementary_value: 100, name: 'Uno', acronym: 'U' };
+    const segundo = { implementer_id: 2, complementary_value: 200, name: 'Dos', acronym: 'D' };
+    section.componentInstance.aportes = [primero, segundo];
+    section.detectChanges();
+    const footer = section.nativeElement.querySelector('tfoot') as HTMLElement;
+    expect(footer.textContent).toContain('Total aportes EI');
+    expect(footer.textContent).toContain('300');
+    section.componentInstance.quitar(primero);
+    section.detectChanges();
+    expect(footer.textContent).toContain('200');
+    section.componentInstance.quitar(segundo);
+    section.detectChanges();
+    expect(footer.textContent).toContain('0');
+    section.destroy();
+  });
 });

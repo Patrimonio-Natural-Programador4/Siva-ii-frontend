@@ -41,6 +41,8 @@ describe('ProductosForm', () => {
       product: ' Informe ',
       unit_measure: ' Documentos ',
       quantity: '2.50',
+      expected_fulfillment_date: '2027-03-20',
+      value: '1250.50',
       observations: ' Entrega ',
     };
     component.guardar(new NgForm([], []));
@@ -49,6 +51,8 @@ describe('ProductosForm', () => {
       product: 'Informe',
       unit_measure: 'Documentos',
       quantity: '2.50',
+      expected_fulfillment_date: '2027-03-20',
+      value: '1250.50',
       observations: 'Entrega',
       state_id: 1,
     });
@@ -92,5 +96,18 @@ describe('ProductosForm', () => {
       fixture.detectChanges();
       expect(boton.disabled).withContext(invalido).toBeTrue();
     }
+    input.value = '2';
+    input.dispatchEvent(new Event('input'));
+    const valor: HTMLInputElement = fixture.nativeElement.querySelector('#producto-valor');
+    for (const invalido of ['-1', '1.001', 'texto']) {
+      valor.value = invalido;
+      valor.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(boton.disabled).withContext(invalido).toBeTrue();
+    }
+    valor.value = '';
+    valor.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(boton.disabled).toBeFalse();
   });
 });

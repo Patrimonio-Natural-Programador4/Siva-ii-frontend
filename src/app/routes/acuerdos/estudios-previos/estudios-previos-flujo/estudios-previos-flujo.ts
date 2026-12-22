@@ -24,6 +24,7 @@ import {
 } from '@shared/components/accion-aprobacion/accion-aprobacion';
 import { ResponseRequest } from 'src/app/models/response-request';
 import { environment } from '@env/environment';
+import { DocumentosEvaluacion } from '../documentos-evaluacion/documentos-evaluacion';
 
 @Component({
   selector: 'app-estudios-previos-flujo',
@@ -38,6 +39,7 @@ import { environment } from '@env/environment';
     MatTableModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
+    DocumentosEvaluacion,
   ],
   templateUrl: './estudios-previos-flujo.html',
   styleUrl: './estudios-previos-flujo.scss',
