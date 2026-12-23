@@ -37,6 +37,9 @@ import { AporteFpn } from 'src/app/models/fuentes';
 import { AportesEi } from '../../aportes-ei/aportes-ei';
 import { EjecucionAportes } from '../../ejecucion-aportes/ejecucion-aportes';
 import { errorEjecucion } from 'src/app/models/ejecucion-aportes';
+import { regionsService } from 'src/app/services/regions.service';
+import { RegionModel } from 'src/app/models/regions';
+import { EstudiosPreviosNucleos } from '../estudios-previos-nucleos/estudios-previos-nucleos';
 
 @Component({
   selector: 'app-estudios-previos-formulario',
@@ -59,6 +62,7 @@ import { errorEjecucion } from 'src/app/models/ejecucion-aportes';
     AportesEi,
     EjecucionAportes,
     SeccionDetalleEstudio,
+    EstudiosPreviosNucleos,
   ],
   templateUrl: './estudios-previos-formulario.html',
   styleUrl: './estudios-previos-formulario.scss',
@@ -73,6 +77,15 @@ export class EstudiosPreviosFormulario extends SeccionesEstudio implements OnIni
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly regionService = inject(regionsService);
+
+  regions: RegionModel[] = [];
+  municipalities: RegionModel[] = [];
+  depto_id: number | null = null;
+  readonly opcionesAatis = [
+    { label: 'Si', value: true },
+    { label: 'No', value: false },
+  ];
 
   accion = 'Nuevo';
   idEstPrevios: number | null = null;
@@ -141,6 +154,7 @@ export class EstudiosPreviosFormulario extends SeccionesEstudio implements OnIni
     this.listarCapacity();
     this.listarPrograms();
     this.listarEstadosDesembolso();
+    this.listarDepartamentos();
 
     if (this.guidEstudio) {
       this.cargandoEstudio = true;
@@ -152,6 +166,13 @@ export class EstudiosPreviosFormulario extends SeccionesEstudio implements OnIni
           this.estuPreviosData.ejecucion_aportes = data.ejecucion_aportes?.length
             ? data.ejecucion_aportes
             : undefined;
+          this.estuPreviosData.cores = data.cores ?? [];
+          this.estuPreviosData.region_id = data.region_id ?? null;
+          this.estuPreviosData.framework_agreement_id = data.framework_agreement_id ?? null;
+          this.depto_id = data.depto_id ?? null;
+          this.estuPreviosData.hectares = data.hectares ?? null;
+          this.estuPreviosData.beneficiaries = data.beneficiaries ?? null;
+          if (this.depto_id) this.listarMunicipios(this.depto_id);
           this.cargandoEstudio = false;
           this.cdr.markForCheck();
         },
@@ -230,8 +251,52 @@ export class EstudiosPreviosFormulario extends SeccionesEstudio implements OnIni
     });
   }
 
+  listarDepartamentos(): void {
+    this.regionService.get_departments().subscribe({
+      next: r => {
+        this.regions = r;
+        this.cdr.markForCheck();
+      },
+      error: e => console.error(e),
+    });
+  }
+
+  listarMunicipios(deptoId: number): void {
+    this.regionService.get_municipalities(deptoId).subscribe({
+      next: r => {
+        this.municipalities = r;
+        this.cdr.markForCheck();
+      },
+      error: e => console.error(e),
+    });
+  }
+
+  onDepartamentoChange(deptoId: number | null): void {
+    this.estuPreviosData.region_id = null;
+    this.municipalities = [];
+    if (deptoId != null) this.listarMunicipios(deptoId);
+  }
+
+  onTieneAatisChange(valor: boolean | null): void {
+    if (!valor) this.estuPreviosData.aatis = '';
+  }
+
   guardarEstudiosPrevios(enviarAprobacion: boolean): void {
     if (this.isLoading || this.cargandoEstudio || this.errorCarga) {
+      return;
+    }
+
+    const coreInvalido = (this.estuPreviosData.cores ?? []).some(
+      c => c.porcentages_core == null || c.porcentages_core < 0 || c.porcentages_core > 100
+    );
+    if (coreInvalido) {
+      this.snackBar.open(
+        'Cada núcleo seleccionado debe tener un porcentaje entre 0 y 100',
+        'Cerrar',
+        {
+          duration: 5000,
+        }
+      );
       return;
     }
 

@@ -4,6 +4,7 @@ import { AporteEi } from './aportes-ei';
 import { AporteFpn } from './fuentes';
 import { EjecucionAporte } from './ejecucion-aportes';
 import { RisksModel } from './risks';
+import { AgreementCoreModel } from './agreement-core';
 
 export class PreviousStudiesModel {
   riesgos?: RisksModel[];
@@ -62,6 +63,12 @@ export class PreviousStudiesModel {
   aatis?: string;
   councils?: string;
   resguardo?: string;
+  region_id?: number | null | undefined;
+  municipio_id?: number | null | undefined;
+  cores?: AgreementCoreModel[];
+  depto_id?: number | null;
+  hectares?: number | null;
+  beneficiaries?: number | null;
 
   constructor(data?: Partial<PreviousStudiesModel>) {
     Object.assign(this, data);
@@ -110,6 +117,11 @@ export class PreviousStudiesCreateModel {
   aatis?: string;
   councils?: string;
   resguardo?: string;
+  region_id?: number | null | undefined;
+  municipio_id?: number | null | undefined;
+  cores?: AgreementCoreModel[];
+  hectares?: number | null;
+  beneficiaries?: number | null;
 
   constructor(data?: Partial<PreviousStudiesCreateModel>) {
     Object.assign(this, data);
@@ -158,6 +170,7 @@ export class PreviousStudiesListModel {
   agreement_type_id?: number;
   agreement_type?: string;
   modality?: string;
+
   department?: string;
   municipality?: string;
   village?: string;
@@ -165,6 +178,7 @@ export class PreviousStudiesListModel {
   aatis?: string;
   councils?: string;
   resguardo?: string;
+
   constructor(data?: Partial<PreviousStudiesListModel>) {
     Object.assign(this, data);
   }
