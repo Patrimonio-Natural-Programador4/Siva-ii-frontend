@@ -2,27 +2,36 @@ import { DynamicFormField, DynamicFormFieldValue } from 'src/app/models/dynamic-
 import { FormlyFieldConfig } from '@ngx-formly/core';
 
 const FIELD_TYPE_MAP: Record<string, string> = {
-  text: 'input',
-  select: 'combobox',
+  text: 'standard-input',
+  number: 'standard-input',
+  email: 'standard-input',
+  textarea: 'standard-textarea',
+  select: 'standard-select',
   wysiwyg: 'wysiwyg',
   date: 'date',
-  radio: 'radio',
+  radio: 'standard-radio',
 };
 
 export function mapDynamicFieldsToFormly(fields: DynamicFormField[]): FormlyFieldConfig[] {
-  return fields.map(field => ({
-    key: field.name,
-    type: FIELD_TYPE_MAP[field.type] ?? field.type,
-    hide: field.visible === false,
-    props: {
-      label: field.label,
-      required: !!field.required,
-      disabled: !!field.disabled,
-      options: field.options,
-      // 'combobox' (mtx-select) needs to know which option keys hold the label/value.
-      ...(field.type === 'select' ? { labelProp: 'label', valueProp: 'value' } : {}),
+  return [
+    {
+      fieldGroupClassName: 'row',
+      fieldGroup: fields.map(field => ({
+        key: field.name,
+        type: FIELD_TYPE_MAP[field.type] ?? field.type,
+        className: field.type === 'wysiwyg' || field.type === 'textarea' ? 'col-12' : 'col-md-4',
+        hide: field.visible === false,
+        ...(field.type === 'select' ? { defaultValue: null } : {}),
+        props: {
+          label: field.label,
+          type: field.type === 'number' || field.type === 'email' ? field.type : 'text',
+          required: !!field.required,
+          disabled: !!field.disabled,
+          options: field.options,
+        },
+      })),
     },
-  }));
+  ];
 }
 
 export function mapDynamicModelToFormValues(
