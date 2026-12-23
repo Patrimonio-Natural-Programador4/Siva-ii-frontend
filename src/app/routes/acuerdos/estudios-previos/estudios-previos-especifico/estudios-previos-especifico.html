@@ -473,29 +473,58 @@
             </mat-card-actions>
           </mat-step>
 
-
-
           <mat-step label="Información Geográfica">
 
             <mat-card-content class="pt-3">
               <form novalidate #fEvaluacion="ngForm" class="programs-form">
 
-                <!-- ==================== SECCIÓN 4  ==================== -->
-
                 <div class="row g-3 mb-4 form-section">
-                  <div class="col-12">
-                    <h6 class="form-section__title">
-                      <span class="section-icon-badge"><i class="bi bi-info-circle"></i></span>
 
-                    </h6>
+                  <!-- Departamento -->
+                  <div class="col-md-6">
+                    <label for="depto_id" class="form-label">Departamento</label>
+                    <ng-select #selDep labelForId="depto_id" name="depto_id" appendTo="body"
+                      placeholder="Seleccione departamento" notFoundText="Sin resultados"
+                      [searchable]="false" [(ngModel)]="depto_id"
+                      (ngModelChange)="ondepartmensChange($event)">
+                      <ng-template ng-header-tmp>
+                        <input type="text" class="form-control form-control-sm"
+                          placeholder="Buscar..."
+                          (input)="selDep.filter($any($event.target).value)">
+                      </ng-template>
+                      @for (tA of regions; track tA.id) {
+                      <ng-option [value]="tA.id">{{ tA.name | titlecase }}</ng-option>
+                      }
+                    </ng-select>
+                  </div>
+
+                  <!-- Municipio -->
+                  <div class="col-md-6">
+                    <label for="region_id" class="form-label">Municipio</label>
+                    <ng-select #selMun labelForId="region_id" name="region_id" appendTo="body"
+                      placeholder="Seleccione municipio"
+                      notFoundText="Seleccione primero un departamento" [items]="municipalities"
+                      bindLabel="name" bindValue="id" [searchable]="false"
+                      [(ngModel)]="estuPreviosData.region_id"
+                      (ngModelChange)="onmunicipalityChange($event)">
+                      <ng-template ng-header-tmp>
+                        <input type="text" class="form-control form-control-sm"
+                          placeholder="Buscar..."
+                          (input)="selMun.filter($any($event.target).value)">
+                      </ng-template>
+                      <ng-template ng-label-tmp let-item="item">{{ item.name | titlecase
+                        }}</ng-template>
+                      <ng-template ng-option-tmp let-item="item">{{ item.name | titlecase
+                        }}</ng-template>
+                    </ng-select>
                   </div>
 
                   <!-- Departamentos de incidencia -->
-                  <div class="col-md-6">
-                    <label for="department" class="form-label ">Departamentos de incidencia <span
+                  <div class="col-md-4">
+                    <label for="department" class="form-label">Departamentos de incidencia <span
                         class="text-danger">*</span></label>
-                    <textarea id="department" name="department" class="form-control" rows="2"
-                      placeholder="Ingresa el departamento" required
+                    <textarea id="department" name="department" class="form-control" rows="3"
+                      placeholder="Ingresa los departamentos de incidencia" required
                       [(ngModel)]="estuPreviosData.department" #department="ngModel"
                       [class.is-invalid]="department.invalid && (department.dirty || department.touched)"></textarea>
                     @if (department.invalid && (department.dirty || department.touched)) {
@@ -504,11 +533,10 @@
                   </div>
 
                   <!-- Municipios de incidencia -->
-
-                  <div class="col-md-6">
-                    <label for="municipality" class="form-label ">Municipios de incidencia <span
+                  <div class="col-md-4">
+                    <label for="municipality" class="form-label">Municipios de incidencia <span
                         class="text-danger">*</span></label>
-                    <textarea id="municipality" name="municipality" class="form-control" rows="2"
+                    <textarea id="municipality" name="municipality" class="form-control" rows="3"
                       placeholder="Ingresa los municipios de incidencia" required
                       [(ngModel)]="estuPreviosData.municipality" #municipality="ngModel"
                       [class.is-invalid]="municipality.invalid && (municipality.dirty || municipality.touched)"></textarea>
@@ -518,11 +546,10 @@
                   </div>
 
                   <!-- Veredas -->
-
-                  <div class="col-md-6">
-                    <label for="village" class="form-label ">Veredas<span
+                  <div class="col-md-4">
+                    <label for="village" class="form-label">Veredas <span
                         class="text-danger">*</span></label>
-                    <textarea id="village" name="village" class="form-control" rows="2"
+                    <textarea id="village" name="village" class="form-control" rows="3"
                       placeholder="Ingresa las veredas" required
                       [(ngModel)]="estuPreviosData.village" #village="ngModel"
                       [class.is-invalid]="village.invalid && (village.dirty || village.touched)"></textarea>
@@ -531,29 +558,30 @@
                     }
                   </div>
 
-
-
                   <!-- Tiene AATIS -->
-                  <div [class]="colClass">
-                    <label for="have_aatis" class="form-label">Tiene AATIS</label>
+                  <div class="col-md-6">
+                    <label for="have_aatis" class="form-label">¿Tiene AATIS?</label>
                     <ng-select labelForId="have_aatis" name="have_aatis" appendTo="body"
                       placeholder="Seleccione una opción" notFoundText="Sin resultados"
-                      [searchable]="false" [(ngModel)]="estuPreviosData.have_aatis">
+                      [searchable]="false" [(ngModel)]="estuPreviosData.have_aatis"
+                      (ngModelChange)="onTieneAatisChange($event)">
                       @for (option of optionsList; track option.label) {
                       <ng-option [value]="option.value">{{ option.label | titlecase }}</ng-option>
                       }
                     </ng-select>
                   </div>
 
-
-
-                  <!-- aatis -->
-
+                  <!-- AATIS -->
                   <div class="col-md-6">
-                    <label for="aatis" class="form-label ">AATIS<span
-                        class="text-danger">*</span></label>
+                    <label for="aatis" class="form-label">AATIS
+                      @if (estuPreviosData.have_aatis) {
+                      <span class="text-danger">*</span>
+                      }
+                    </label>
                     <textarea id="aatis" name="aatis" class="form-control" rows="2"
-                      placeholder="Ingresa AATIS " required [(ngModel)]="estuPreviosData.aatis"
+                      [placeholder]="estuPreviosData.have_aatis ? 'Ingresa AATIS' : ''"
+                      [disabled]="!estuPreviosData.have_aatis"
+                      [required]="!!estuPreviosData.have_aatis" [(ngModel)]="estuPreviosData.aatis"
                       #aatis="ngModel"
                       [class.is-invalid]="aatis.invalid && (aatis.dirty || aatis.touched)"></textarea>
                     @if (aatis.invalid && (aatis.dirty || aatis.touched)) {
@@ -561,14 +589,12 @@
                     }
                   </div>
 
-
-                  <!-- counsils -->
-
+                  <!-- Cabildos -->
                   <div class="col-md-6">
-                    <label for="counsils" class="form-label ">Cabildos<span
+                    <label for="counsils" class="form-label">Cabildos <span
                         class="text-danger">*</span></label>
                     <textarea id="counsils" name="counsils" class="form-control" rows="2"
-                      placeholder="Ingresa cabildos " required
+                      placeholder="Ingresa los cabildos" required
                       [(ngModel)]="estuPreviosData.councils" #counsils="ngModel"
                       [class.is-invalid]="counsils.invalid && (counsils.dirty || counsils.touched)"></textarea>
                     @if (counsils.invalid && (counsils.dirty || counsils.touched)) {
@@ -576,14 +602,12 @@
                     }
                   </div>
 
-
-                  <!-- resguardos -->
-
+                  <!-- Resguardos -->
                   <div class="col-md-6">
-                    <label for="resguardo" class="form-label ">Resguardos<span
+                    <label for="resguardo" class="form-label">Resguardos <span
                         class="text-danger">*</span></label>
                     <textarea id="resguardo" name="resguardo" class="form-control" rows="2"
-                      placeholder="Ingresa resguardos " required
+                      placeholder="Ingresa los resguardos" required
                       [(ngModel)]="estuPreviosData.resguardo" #resguardo="ngModel"
                       [class.is-invalid]="resguardo.invalid && (resguardo.dirty || resguardo.touched)"></textarea>
                     @if (resguardo.invalid && (resguardo.dirty || resguardo.touched)) {
@@ -592,133 +616,54 @@
                   </div>
 
 
+                  <!-- Hectáreas -->
+                  <div class="col-md-6">
+                    <label for="hectares" class="form-label">Hectáreas</label>
+                    <input id="hectares" name="hectares" type="number" class="form-control"
+                      step="0.01" placeholder="Ej. 150.50" [(ngModel)]="estuPreviosData.hectares" />
+                  </div>
+
+                  <!-- Beneficiarios -->
+                  <div class="col-md-6">
+                    <label for="beneficiaries" class="form-label">Beneficiarios</label>
+                    <input id="beneficiaries" name="beneficiaries" type="number"
+                      class="form-control" step="1" placeholder="Ej. 120"
+                      [(ngModel)]="estuPreviosData.beneficiaries" />
+                  </div>
 
                 </div>
 
-                <!-- ==================== SECCIÓN 2: ASPECTOS FINANCIEROS ==================== -->
-                <!-- Reglas:
-                  - Todas las modalidades: Valor total = Aportes EI + Aportes FPN
-                  - Subacuerdo:  Ejecutado EI = Aportes FPN y Ejecutado FPN = 0 (automáticos y bloqueados)
-                  - Convenio:    Ejecutado FPN = Aportes FPN y Ejecutado EI = 0 (automáticos y bloqueados)
-                  - Coejecución: Ejecutado FPN = Aportes FPN − Ejecutado EI (editables y validados) -->
 
 
-                <div class="row g-3 mb-4 form-section">
+
+                <!-- ==================== NUCLEOS ==================== -->
+                <div class="row g-3 mt-5 mb-4 form-section">
                   <div class="col-12">
                     <h6 class="form-section__title">
-                      <span class="section-icon-badge"><i class="bi bi-cash-stack"></i></span>
-                      Aspectos Financieros
+                      <span class="section-icon-badge"><i class="bi bi-diagram-3"></i></span>
+                      Núcleos
                     </h6>
+                    <p class="text-muted small mb-2 mt-2">
+                      Seleccione los núcleos y asigne el porcentaje de cada uno.
+                    </p>
                   </div>
 
-
-
-                  <!-- Valor total -->
-                  <!-- <div class="col-md-4">
-                    <label for="total_value" class="form-label">Valor total</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input id="total_value" name="total_value" type="number" class="form-control"
-                        placeholder="0.00" min="0" [(ngModel)]="estuPreviosData.total_value"
-                        [class.is-invalid]="errorDistribucionTotal" />
-                    </div>
-                  </div> -->
-
-                  <!-- Aportes EI -->
-                  <!-- <div class="col-md-4">
-                    <label for="contributions_ei" class="form-label">Aportes EI</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input id="contributions_ei" name="contributions_ei" type="number"
-                        class="form-control" placeholder="0.00" min="0"
-                        [(ngModel)]="estuPreviosData.contributions_ei"
-                        [class.is-invalid]="errorDistribucionTotal" />
-                    </div>
-                  </div> -->
-
-                  <!-- Aportes FPN -->
-                  <!-- <div class="col-md-4">
-                    <label for="contributions_fpn" class="form-label">Aportes FPN</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input id="contributions_fpn" name="contributions_fpn" type="number"
-                        class="form-control" placeholder="0.00" min="0"
-                        [(ngModel)]="estuPreviosData.contributions_fpn"
-                        (ngModelChange)="onAportesFpnChange($event)"
-                        [class.is-invalid]="errorDistribucionTotal" />
-                    </div>
-                  </div> -->
-                  <!-- onAportesFpnChange() guarda el valor y llama a sincronizar -->
-                  <!-- mensaje erro  -->
-                  <!-- @if (errorDistribucionTotal) {
                   <div class="col-12">
-                    <div class="text-danger small">
-                      La suma de Aportes EI y Aportes FPN
-                      ({{ sumaAportes | currency: 'COP':'symbol':'1.0-0' }})
-                      debe ser igual al Valor total
-                      ({{ valorTotal | currency: 'COP':'symbol':'1.0-0' }}).
-                    </div>
+                    <app-estudios-previos-nucleos [cores]="estuPreviosData.cores ?? []"
+                      (coresChange)="estuPreviosData.cores = $event" [disabled]="isSavingEstudio" />
                   </div>
-                  } -->
-
-                  <!-- Valor total que ejecuta FPN -->
-                  <!-- Bloqueado en Subacuerdo (= 0) y Convenio (= Aportes FPN): lo llena sincronizar-->
-                  <!-- <div class="col-md-6">
-                    <label for="total_value_executes_fpn" class="form-label">Valor total que ejecuta
-                      FPN</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input id="total_value_executes_fpn" name="total_value_executes_fpn"
-                        type="number" class="form-control" placeholder="0.00" min="0"
-                        [(ngModel)]="estuPreviosData.total_value_executes_fpn"
-                        [disabled]="bloquearEjecutaFpn" [class.is-invalid]="errorEjecucionFpn" />
-                    </div>
-                  </div> -->
-
-                  <!-- Valor total que ejecuta EI -->
-                  <!-- Bloqueado en Subacuerdo (= Aportes FPN) y Convenio (= 0): lo llena sincronizar-->
-                  <!-- <div class="col-md-6">
-                    <label for="total_value_executes_ei" class="form-label">Valor total que ejecuta
-                      EI</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input id="total_value_executes_ei" name="total_value_executes_ei"
-                        type="number" class="form-control" placeholder="0.00" min="0"
-                        [(ngModel)]="estuPreviosData.total_value_executes_ei"
-                        [disabled]="bloquearEjecutaEi" [class.is-invalid]="errorEjecucionEi" />
-                    </div>
-                    @if (errorEjecucionEi) {
-                    <div class="text-danger small mt-1">
-                      Debe ser {{ ejecutaEiEsperado | currency: 'COP':'symbol':'1.0-0' }}
-                    </div>
-                    }
-                  </div> -->
-
-                  <!-- @if (errorEjecucionFpn || errorEjecucionEi) {
-                  <div class="col-12">
-                    <div class="text-danger small">
-                      Regla para esta modalidad: {{ textoReglaEjecucion }}
-                    </div>
-                  </div>
-                  } -->
-
-
-
-
                 </div>
 
               </form>
             </mat-card-content>
 
-
-
-
+            <mat-card-actions align="end">
+              <button mat-stroked-button type="button" matStepperPrevious>Anterior</button>
+              <button mat-flat-button color="primary" type="button"
+                matStepperNext>Continuar</button>
+            </mat-card-actions>
 
           </mat-step>
-
-
-
-
 
 
 

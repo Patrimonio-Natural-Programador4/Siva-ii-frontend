@@ -42,6 +42,7 @@ export class EstudiosPreviosService {
 
   saveEstPrevios(est_prev: PreviousStudiesModel): Observable<ResponseRequest> {
     const previous_studies_states_id = 1;
+
     est_prev = { ...est_prev, previous_studies_states_id };
     console.log('estado', est_prev);
     try {

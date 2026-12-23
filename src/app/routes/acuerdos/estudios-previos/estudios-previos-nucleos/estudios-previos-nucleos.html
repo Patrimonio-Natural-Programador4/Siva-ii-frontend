@@ -1,0 +1,22 @@
+<div class="row g-3">
+  @for (cat of categorias(); track cat.id) {
+  @let core = buscar(cat.id);
+  <div class="col-md-4">
+    <div class="border rounded p-3">
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" [id]="'core-' + cat.id" [checked]="!!core"
+          [disabled]="disabled()" (change)="alternar(cat.id, $any($event.target).checked)" />
+        <label class="form-check-label" [for]="'core-' + cat.id">{{ cat.core_name }}</label>
+      </div>
+      @if (core) {
+      <input type="number" class="form-control mt-2" min="0" max="100" step="0.01"
+        placeholder="Porcentaje %" [disabled]="disabled()" [ngModel]="core.porcentages_core"
+        [ngModelOptions]="{ standalone: true }" (ngModelChange)="cambiar(cat.id, $event)" />
+      }
+    </div>
+  </div>
+  } @empty {
+  <p>No hay núcleos disponibles.</p>
+  }
+</div>
+<p class="mt-4">Total porcentaje: <strong>{{ total() | number: '1.2-2' }}%</strong></p>

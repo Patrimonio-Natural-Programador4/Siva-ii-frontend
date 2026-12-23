@@ -52,6 +52,9 @@ import { SeccionesEstudio } from '../secciones-estudio';
 import { SeccionDetalleEstudio } from '../seccion-detalle-estudio';
 import { EstudiosPreviosRiesgosTabla } from '../estudios-previos-riesgos/estudios-previos-riesgos-tabla/estudios-previos-riesgos-tabla';
 import { DocumentosEvaluacion } from '../documentos-evaluacion/documentos-evaluacion';
+import { RegionModel } from './../../../../models/regions';
+import { regionsService } from 'src/app/services/regions.service';
+import { EstudiosPreviosNucleos } from '../estudios-previos-nucleos/estudios-previos-nucleos';
 
 @Component({
   selector: 'app-estudios-previos-especifico',
@@ -74,6 +77,7 @@ import { DocumentosEvaluacion } from '../documentos-evaluacion/documentos-evalua
     SeccionDetalleEstudio,
     EstudiosPreviosRiesgosTabla,
     DocumentosEvaluacion,
+    EstudiosPreviosNucleos,
   ],
   templateUrl: './estudios-previos-especifico.html',
   styleUrl: './estudios-previos-especifico.scss',
@@ -94,6 +98,7 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
   private readonly AgreementsService = inject(AgreementsService);
   private readonly AgreementTypesService = inject(AgreementTypes);
   private readonly ModalitiesService = inject(ModalitiesService);
+  private readonly regionsService = inject(regionsService);
 
   // Formulario
   accion = 'Nuevo';
@@ -107,6 +112,10 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
   modalities: ModalidadModel[] = [];
   Agrementss: AcuerdoListModel[] = [];
   aportesFpn: AporteFpn[] = [];
+  regions: RegionModel[] = []; // DEPTO
+  municipalities: RegionModel[] = []; // MUNICIPIO
+
+  depto_id: number | null | undefined;
   readonly columnasAportes = ['pid', 'pilar', 'actividad', 'nombre', 'aporte', 'acciones'];
 
   get totalAportesFpn(): number {
@@ -171,6 +180,8 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
     aatis: '',
     councils: '',
     resguardo: '',
+    region_id: null,
+    municipio_id: null,
   });
   /************************************************ */
 
@@ -228,6 +239,7 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
     this.listarTposAcuerdo();
     this.listarModalidades();
     this.listarEstadosDesembolso();
+    this.listar_departments();
 
     if (this.idEstPrevios) {
       this.EstudiosPreviosService.getEstPreviosById(this.idEstPrevios).subscribe({
@@ -306,6 +318,7 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
       error: () => (this.accionesAprobacion = {}),
     });
   }
+
   abrirModalAccion(tipoAccion: 'APROBAR' | 'AJUSTAR'): void {
     const titulo = tipoAccion === 'APROBAR' ? 'Aprobar evaluación' : 'Solicitar ajustes';
 
@@ -326,6 +339,7 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
       this.ejecutarAccion(result.tipoAccion);
     });
   }
+
   private ejecutarAccion(tipoAccion: string): void {
     this.isLoading = true;
     console.log('ejecutar', this.urlActual);
@@ -451,8 +465,48 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
     });
   }
 
+  listar_departments() {
+    this.regionsService.get_departments().subscribe({
+      next: r => {
+        this.regions = r;
+        console.log('departamentos', r);
+      },
+      error: e => {
+        console.error(e);
+      },
+    });
+  }
+
+  listar_municipalities(region_id: number) {
+    console.log('region', region_id);
+
+    this.regionsService.get_municipalities(region_id).subscribe({
+      next: r => {
+        this.municipalities = r;
+        console.log('municipios', r);
+      },
+      error: e => {
+        console.error(e);
+      },
+    });
+  }
+
   guardarEstudiosPrevios(enviarAprobacion = false): void {
     if (this.isSavingEstudio) return;
+    const cores = this.estuPreviosData.cores ?? [];
+    const coreInvalido = cores.some(
+      c => c.porcentages_core == null || c.porcentages_core < 0 || c.porcentages_core > 100
+    );
+    if (coreInvalido) {
+      this.snackBar.open(
+        'Cada núcleo seleccionado debe tener un porcentaje entre 0 y 100',
+        'Cerrar',
+        {
+          duration: 5000,
+        }
+      );
+      return;
+    }
     if (this.estuPreviosData.ejecucion_aportes !== undefined) {
       const error = errorEjecucion(
         this.aportesFpn,
@@ -539,6 +593,15 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
       aatis: this.estuPreviosData.aatis,
       councils: this.estuPreviosData.councils,
       resguardo: this.estuPreviosData.resguardo,
+      region_id: this.estuPreviosData.region_id,
+      cores: this.estuPreviosData.cores,
+      contact_ei: this.estuPreviosData.contact_ei,
+      participants_ei: this.estuPreviosData.participants_ei,
+      framework_agreement_id: this.esAcuerdoMarco
+        ? this.estuPreviosData.framework_agreement_id
+        : null,
+      hectares: this.estuPreviosData.hectares,
+      beneficiaries: this.estuPreviosData.beneficiaries,
     };
 
     this.isSavingEstudio = true;
@@ -569,6 +632,9 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
             aatis: this.estuPreviosData.aatis,
             councils: this.estuPreviosData.councils,
             resguard: this.estuPreviosData.resguardo,
+            region_id: this.estuPreviosData.region_id,
+            hectares: this.estuPreviosData.hectares,
+            beneficiaries: this.estuPreviosData.beneficiaries,
           };
 
           this.router.navigate(['/acuerdos/estudios-previos']);
@@ -749,10 +815,28 @@ export class EstudiosPreviosEspecifico extends SeccionesEstudio implements OnIni
     this.sincronizar();
   }
 
-  // guarda la nueva modalidad y recalcula los campos automáticos.
   onModalidadChange(valor: number | null): void {
     this.estuPreviosData.modality_id = valor;
     this.sincronizar();
+  }
+
+  ondepartmensChange(valor: number | null): void {
+    this.estuPreviosData.region_id = null;
+    this.municipalities = [];
+    if (valor == null) {
+      this.depto_id = null;
+      return;
+    }
+    this.listar_municipalities(valor);
+  }
+
+  onmunicipalityChange(valor: number): void {
+    this.estuPreviosData.region_id = valor;
+    console.log('regionnn', this.estuPreviosData.region_id);
+  }
+
+  onTieneAatisChange(valor: boolean | null): void {
+    if (!valor) this.estuPreviosData.aatis = '';
   }
 
   get colClass(): string {
